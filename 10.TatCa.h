@@ -1,0 +1,10 @@
+#pragma once
+#include "1.CauTruc.h"
+#include "2.QuanLyMatHang.h"
+#include "3.XuatKhoFIFO.h"
+#include "4.XepChong.h"
+#include "5.ViTriLuuTru.h"
+#include "6.CanhBao.h"
+#include "7.SapXepTimKiem.h"
+#include "8.LichSu.h"
+#include "9.DieuChuyen.h"

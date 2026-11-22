@@ -1,8 +1,5 @@
 #include <iostream>
-#include "ThaoTacKho.h"
-#include "HienThi_TimKiem_ThongKe.h"
-#include "SapXep.h"
-#include "DangNhap.h"
+#include "10.TatCa.h"
 using namespace std;
 
 int main(){
