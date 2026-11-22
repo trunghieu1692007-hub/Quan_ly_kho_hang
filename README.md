@@ -25,3 +25,10 @@ g++ main.cpp ThaoTacKho.cpp HienThi_TimKiem_ThongKe.cpp SapXep.cpp DangNhap.cpp 
 Kéo code về bằng git clone 
 Mở terminal trong vs code và dùng câu lệnh git switch "Tên branch mà mình phụ trách"
 Code xong thì up lên nhánh của mình, KHÔNG UP LÊN NHÁNH MAIN
+VD : làm chức năng QuanLyMatHang
+git clone https://github.com/trunghieu1692007-hub/Quan_ly_kho_hang.git
+cd Quan_ly_kho_hang
+git checkout QuanLyMatHang
+
+Tự hoàn thiện nhánh của mình, kiểm tra chức năng
+Làm xong thì đẩy lên nhánh chức năng của mình
