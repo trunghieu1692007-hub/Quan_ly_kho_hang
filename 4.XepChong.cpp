@@ -1,39 +1,81 @@
-// 4.XepChong.cpp - Chuc nang 3: Xep chong pallet, container (LIFO) bang stack
 #include "4.XepChong.h"
 
 void khoiTaoChong(ChongPallet& st, int soTangToiDa) {
-    // TODO: top = nullptr, soPallet = 0, gan soTangToiDa
+    st.top = nullptr;
+    st.soPallet = 0;
+    st.soTangToiDa = (soTangToiDa > 0) ? soTangToiDa : 0;
 }
 
 bool chongRong(const ChongPallet& st) {
-    // TODO
-    return false;
+    return st.top == nullptr;
 }
 
 bool chongDay(const ChongPallet& st) {
-    // TODO
-    return false;
+    return st.soPallet >= st.soTangToiDa;                                   
 }
 
 bool xepLenChong(ChongPallet& st, const Pallet& p) {
-    // TODO: push, tu gan tang = soPallet + 1, false neu chong day
-    return false;
+    if (chongDay(st)) {
+        return false;
+    }
+
+    NodePallet* nodeMoi = new NodePallet;
+    nodeMoi->data = p;
+    nodeMoi->data.tang = st.soPallet + 1;
+    nodeMoi->next = st.top;
+
+    st.top = nodeMoi;
+    st.soPallet++;
+    return true;
 }
 
 bool layRaKhoiChong(ChongPallet& st, Pallet& p) {
-    // TODO: pop, tra pallet tren dinh qua tham so p
-    return false;
+    if (chongRong(st)) {
+        return false;
+    }
+
+    NodePallet* temp = st.top;
+    p = temp->data;
+    st.top = temp->next;
+
+    delete temp;
+    st.soPallet--;
+    return true;
 }
 
 Pallet* xemDinhChong(ChongPallet& st) {
-    // TODO: peek, nullptr neu rong
-    return nullptr;
+    if (chongRong(st)) {
+        return nullptr;
+    }
+    return &(st.top->data);
 }
 
 void inChong(const ChongPallet& st) {
-    // TODO: in tu dinh xuong day
+    if (chongRong(st)) {
+        cout << "Chong pallet dang rong!\n";
+        return;
+    }
+
+    cout << "=== CHONG PALLET (" << st.soPallet << "/" << st.soTangToiDa << " tang) ===\n";
+    NodePallet* cur = st.top;
+    while (cur != nullptr) {
+        const Pallet& p = cur->data;
+        cout << "Tang " << p.tang
+             << " | Ma pallet: " << p.maPallet
+             << " | Ma lo: " << p.maLo
+             << " | Kho: " << p.maKho
+             << " | SL: " << p.soLuong
+             << " | Trong luong: " << p.trongLuong
+             << " | Vi tri: Day " << p.day << " - Ke " << p.ke << "\n";
+        cur = cur->next;
+    }
 }
 
 void giaiPhongChong(ChongPallet& st) {
-    // TODO
+    while (st.top != nullptr) {
+        NodePallet* temp = st.top;
+        st.top = st.top->next;
+        delete temp;
+    }
+    st.soPallet = 0;
 }
