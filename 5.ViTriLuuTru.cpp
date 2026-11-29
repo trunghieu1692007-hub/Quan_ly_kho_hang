@@ -72,19 +72,32 @@ bool timOTrong(const SoDoKho& sd, int& day, int& ke, int& tang) {
 // 5. Dat pallet vao mot o
 bool datPallet(SoDoKho& sd, int day, int ke, int tang,
                const string& maPallet) {
+
+    // 1. Kiem tra vi tri hop le
     if (!oHopLe(sd, day, ke, tang)) {
         return false;
     }
 
-    if (!sd.o[day][ke][tang].empty()) {
-        return false;
-    }
-
+    // 2. Kiem tra ma pallet rong
     if (maPallet.empty()) {
         return false;
     }
 
+    // 3. Kiem tra o da co pallet chua
+    if (!sd.o[day][ke][tang].empty()) {
+        return false;
+    }
+
+    // 4. Kiem tra pallet da ton tai o vi tri khac chua
+    int d, k, t;
+
+    if (timViTriPallet(sd, maPallet, d, k, t)) {
+        return false;
+    }
+
+    // 5. Dat pallet vao o
     sd.o[day][ke][tang] = maPallet;
+
     return true;
 }
 
