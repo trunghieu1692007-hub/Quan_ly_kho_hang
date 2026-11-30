@@ -5,43 +5,91 @@
 
 using namespace std;
 
-void sapXepTheoMa(MatHang a[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = i + 1; j < n; j++) {
-            if (a[i].maHang > a[j].maHang) {
-                swap(a[i], a[j]);
-            }
+static void quickSortMa(MatHang a[], int left, int right) {
+    int i = left, j = right;
+    string pivot = a[left + (right - left) / 2].maHang;
+    while (i <= j) {
+        while (a[i].maHang < pivot) i++;
+        while (a[j].maHang > pivot) j--;
+        if (i <= j) {
+            swap(a[i], a[j]);
+            i++;
+            j--;
         }
     }
+    if (left < j) quickSortMa(a, left, j);
+    if (i < right) quickSortMa(a, i, right);
+}
+
+void sapXepTheoMa(MatHang a[], int n) {
+    if (n > 1) {
+        quickSortMa(a, 0, n - 1);
+    }
+}
+
+static void quickSortTen(MatHang a[], int left, int right) {
+    int i = left, j = right;
+    string pivot = a[left + (right - left) / 2].tenHang;
+    while (i <= j) {
+        while (a[i].tenHang < pivot) i++;
+        while (a[j].tenHang > pivot) j--;
+        if (i <= j) {
+            swap(a[i], a[j]);
+            i++;
+            j--;
+        }
+    }
+    if (left < j) quickSortTen(a, left, j);
+    if (i < right) quickSortTen(a, i, right);
 }
 
 void sapXepTheoTen(MatHang a[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = i + 1; j < n; j++) {
-            if (a[i].tenHang > a[j].tenHang) {
-                swap(a[i], a[j]);
-            }
+    if (n > 1) {
+        quickSortTen(a, 0, n - 1);
+    }
+}
+
+static void quickSortTon(MatHang a[], int left, int right) {
+    int i = left, j = right;
+    int pivot = a[left + (right - left) / 2].soLuongTon;
+    while (i <= j) {
+        while (a[i].soLuongTon > pivot) i++;
+        while (a[j].soLuongTon < pivot) j--;
+        if (i <= j) {
+            swap(a[i], a[j]);
+            i++;
+            j--;
         }
     }
+    if (left < j) quickSortTon(a, left, j);
+    if (i < right) quickSortTon(a, i, right);
 }
 
 void sapXepTheoTon(MatHang a[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = i + 1; j < n; j++) {
-            if (a[i].soLuongTon < a[j].soLuongTon) {
-                swap(a[i], a[j]);
-            }
-        }
+    if (n > 1) {
+        quickSortTon(a, 0, n - 1);
     }
 }
 
-void sapXepTheoDonGia(MatHang a[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = i + 1; j < n; j++) {
-            if (a[i].donGia < a[j].donGia) {
-                swap(a[i], a[j]);
-            }
+static void quickSortDonGia(MatHang a[], int left, int right) {
+    int i = left, j = right;
+    long long pivot = a[left + (right - left) / 2].donGia;
+    while (i <= j) {
+        while (a[i].donGia > pivot) i++;
+        while (a[j].donGia < pivot) j--;
+        if (i <= j) {
+            swap(a[i], a[j]);
+            i++;
+            j--;
         }
+    }
+    if (left < j) quickSortDonGia(a, left, j);
+    if (i < right) quickSortDonGia(a, i, right);
+}
+
+void sapXepTheoDonGia(MatHang a[], int n) {
+    if (n > 1) {
+        quickSortDonGia(a, 0, n - 1);
     }
 }
 
