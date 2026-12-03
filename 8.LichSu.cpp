@@ -1,4 +1,6 @@
 #include "8.LichSu.h"
+#include <iostream>
+using namespace std;
 
 void khoiTaoLichSu(DanhSachLichSu& ds) {
     ds.head = nullptr;
