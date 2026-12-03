@@ -1,5 +1,6 @@
 #include "8.LichSu.h"
 #include <iostream>
+#include <string>
 using namespace std;
 
 void khoiTaoLichSu(DanhSachLichSu& ds) {
