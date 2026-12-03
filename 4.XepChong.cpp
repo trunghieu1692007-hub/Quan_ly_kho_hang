@@ -1,4 +1,6 @@
 #include "4.XepChong.h"
+#include <iostream>
+using namespace std;
 
 void khoiTaoChong(ChongPallet& st, int soTangToiDa) {
     st.top = nullptr;
