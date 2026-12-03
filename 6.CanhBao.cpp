@@ -20,7 +20,7 @@ int soNgayDenHan(const ngay& homNay, const ngay& han) {
 }
 
 bool sapHetHan(const LoHang& lo, const ngay& homNay, int soNgayCanhBao) {
-    if (lo.hanSuDung.year == 0) {
+    if (lo.hanSuDung.year == 0 || soNgayCanhBao < 0) {
         return false;
     }
     int conLai = soNgayDenHan(homNay, lo.hanSuDung);
@@ -45,42 +45,44 @@ void quetCanhBaoHetHan(const HangDoiLo& q, const ngay& homNay, int soNgayCanhBao
          << setw(12) << "Ma Hang"
          << setw(10) << "So Luong"
          << setw(15) << "Han Dung"
-         << setw(20) << "Trang Thai" << "\n";
-    cout << "--------------------------------------------------------------------\n";
+         << setw(25) << "Trang Thai" << "\n";
+    cout << "-------------------------------------------------------------------------\n";
 
-    bool coCanhBao = false;
+    bool coDuLieu = false;
     NodeLo* p = q.front;
 
     while (p != nullptr) {
         const LoHang& lo = p->data;
-        if (daHetHan(lo, homNay)) {
-            coCanhBao = true;
-            string strHan = to_string(lo.hanSuDung.date) + "/" + to_string(lo.hanSuDung.month) + "/" + to_string(lo.hanSuDung.year);
-            cout << left 
-                 << setw(12) << lo.maLo
-                 << setw(12) << lo.maHang
-                 << setw(10) << lo.soLuong
-                 << setw(15) << strHan
-                 << setw(20) << "[!] DA HET HAN" << "\n";
-        } 
-        else if (sapHetHan(lo, homNay, soNgayCanhBao)) {
-            coCanhBao = true;
-            int conLai = soNgayDenHan(homNay, lo.hanSuDung);
-            string strHan = to_string(lo.hanSuDung.date) + "/" + to_string(lo.hanSuDung.month) + "/" + to_string(lo.hanSuDung.year);
-            cout << left 
-                 << setw(12) << lo.maLo
-                 << setw(12) << lo.maHang
-                 << setw(10) << lo.soLuong
-                 << setw(15) << strHan
-                 << setw(20) << "Con " + to_string(conLai) + " ngay" << "\n";
+        if (lo.hanSuDung.year == 0) {
+            p = p->next;
+            continue;
         }
+
+        coDuLieu = true;
+        string strHan = to_string(lo.hanSuDung.date) + "/" + to_string(lo.hanSuDung.month) + "/" + to_string(lo.hanSuDung.year);
+        int conLai = soNgayDenHan(homNay, lo.hanSuDung);
+
+        cout << left 
+             << setw(12) << lo.maLo
+             << setw(12) << lo.maHang
+             << setw(10) << lo.soLuong
+             << setw(15) << strHan;
+
+        if (daHetHan(lo, homNay)) {
+            cout << setw(25) << "[!] DA HET HAN" << "\n";
+        } else if (sapHetHan(lo, homNay, soNgayCanhBao)) {
+            cout << setw(25) << ("Sap het (con " + to_string(conLai) + " ngay)") << "\n";
+        } else {
+            cout << setw(25) << ("An toan (con " + to_string(conLai) + " ngay)") << "\n";
+        }
+
         p = p->next;
     }
 
-    if (!coCanhBao) {
-        cout << ">> Khong co lo hang nao sap het han hoac da het han.\n";
+    if (!coDuLieu) {
+        cout << ">> Khong co lo hang nao co han su dung.\n";
     }
-    cout << "====================================================================\n";
+    cout << "=========================================================================\n";
 }
 
 static void duyetCayCanhBaoTon(const NodeMatHang* goc, bool& coCanhBao) {
