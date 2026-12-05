@@ -2,4 +2,6 @@
 *.o
 *.out
 .vscode/
-*.bin
+*.binQuanLyKho
+test_KhoTong
+test_*.txt

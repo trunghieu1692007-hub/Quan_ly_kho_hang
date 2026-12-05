@@ -1,0 +1,8 @@
+KHO|K01|Kho Ha Noi|Hai Ba Trung, Ha Noi|3|4|5
+KHO|K02|Kho Hai Phong|Le Chan, Hai Phong|0|0|0
+KHO|K03|Kho Bac Ninh|Tu Son, Bac Ninh|0|0|0
+KHO|K04|Kho Nam Dinh|TP Nam Dinh|0|0|0
+TUYEN|K01|K02|120
+TUYEN|K01|K03|30
+TUYEN|K03|K02|100
+TUYEN|K01|K04|90

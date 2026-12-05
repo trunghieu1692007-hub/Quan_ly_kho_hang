@@ -1,0 +1,8 @@
+SP01|Sua tuoi Vinamilk 1L|hop|32000|1|50|0
+SP02|Mi tom Hao Hao|thung|115000|1|20|0
+SP03|Nuoc mam Nam Ngu|chai|38000|1|30|0
+SP04|Gao ST25 5kg|bao|185000|0|15|0
+SP05|Dau an Neptune 1L|chai|52000|1|25|0
+SP06|Bot giat Omo 3kg|tui|165000|0|10|0
+SP07|Banh quy Cosy|hop|45000|1|40|0
+SP08|Giay ve sinh Pulppy|loc|89000|0|20|0
