@@ -3,6 +3,12 @@
 #include <string>
 using namespace std;
 
+static const char* tenLoai(loaiPhieu l){
+    if (l == NHAP) return "Nhap";
+    if (l == XUAT) return "Xuat";
+    return "Dieu chuyen";
+}
+
 void khoiTaoLichSu(DanhSachLichSu& ds) {
     ds.head = nullptr;
     ds.tail = nullptr;
@@ -49,7 +55,7 @@ void inLichSu(const DanhSachLichSu& ds) {
     while (cur != nullptr) {
         const PhieuNhapXuat& p = cur->data;
         cout << stt++ << ". Ma phieu: " << p.maPhieu
-             << " | Loai: " << p.loaiPhieu
+             << " | Loai: " << tenLoai(p.loaiPhieu)
              << " | Ma lo: " << p.maLo
              << " | Kho: " << p.maKho;
         if (!p.maKhoDich.empty()) {
