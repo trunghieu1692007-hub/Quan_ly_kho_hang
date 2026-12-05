@@ -1,58 +1,130 @@
-// 8.LichSu.cpp - Chuc nang 7: Lich su nhap xuat, hoan tac phieu
 #include "8.LichSu.h"
+#include <iostream>
+#include <string>
+using namespace std;
 
-// ----- Danh sach lien ket: lich su phieu -----
 void khoiTaoLichSu(DanhSachLichSu& ds) {
-    // TODO: head = tail = nullptr, soPhieu = 0
+    ds.head = nullptr;
+    ds.tail = nullptr;
+    ds.soPhieu = 0;
 }
 
 NodePhieu* themPhieu(DanhSachLichSu& ds, const PhieuNhapXuat& p) {
-    // TODO: them vao cuoi danh sach, tra ve node vua them
-    return nullptr;
+    NodePhieu* nodeMoi = new NodePhieu;
+    nodeMoi->data = p;
+    nodeMoi->next = nullptr;
+
+    if (ds.head == nullptr) {
+        ds.head = nodeMoi;
+        ds.tail = nodeMoi;
+    } else {
+        ds.tail->next = nodeMoi;
+        ds.tail = nodeMoi;
+    }
+
+    ds.soPhieu++;
+    return nodeMoi;
 }
 
 NodePhieu* timPhieu(DanhSachLichSu& ds, const string& maPhieu) {
-    // TODO
+    NodePhieu* cur = ds.head;
+    while (cur != nullptr) {
+        if (cur->data.maPhieu == maPhieu) {
+            return cur;
+        }
+        cur = cur->next;
+    }
     return nullptr;
 }
 
 void inLichSu(const DanhSachLichSu& ds) {
-    // TODO
+    if (ds.head == nullptr) {
+        cout << "Lich su phieu dang rong!\n";
+        return;
+    }
+
+    cout << "=== LICH SU PHIEU NHAP XUAT (" << ds.soPhieu << " phieu) ===\n";
+    NodePhieu* cur = ds.head;
+    int stt = 1;
+    while (cur != nullptr) {
+        const PhieuNhapXuat& p = cur->data;
+        cout << stt++ << ". Ma phieu: " << p.maPhieu
+             << " | Loai: " << p.loaiPhieu
+             << " | Ma lo: " << p.maLo
+             << " | Kho: " << p.maKho;
+        if (!p.maKhoDich.empty()) {
+            cout << " -> " << p.maKhoDich;
+        }
+        cout << " | SL: " << p.soLuong
+             << " | Ngay: " << p.ngayLap.date << "/" << p.ngayLap.month << "/" << p.ngayLap.year
+             << " | Trang thai: " << (p.daHoanTac ? "Da hoan tac" : "Hieu luc") << "\n";
+        cur = cur->next;
+    }
 }
 
 void giaiPhongLichSu(DanhSachLichSu& ds) {
-    // TODO
+    while (ds.head != nullptr) {
+        NodePhieu* temp = ds.head;
+        ds.head = ds.head->next;
+        delete temp;
+    }
+    ds.tail = nullptr;
+    ds.soPhieu = 0;
 }
 
-// ----- Stack hoan tac -----
 void khoiTaoStackHoanTac(StackHoanTac& st) {
-    // TODO: top = nullptr
+    st.top = nullptr;
 }
 
 bool stackHoanTacRong(const StackHoanTac& st) {
-    // TODO
-    return false;
+    return st.top == nullptr;
 }
 
 void dayPhieuHoanTac(StackHoanTac& st, NodePhieu* phieu) {
-    // TODO: push
+    if (phieu == nullptr || phieu->data.daHoanTac) {
+        return;
+    }
+
+    NodeHoanTac* nodeMoi = new NodeHoanTac;
+    nodeMoi->phieu = phieu;
+    nodeMoi->next = st.top;
+    st.top = nodeMoi;
 }
 
 NodePhieu* xemPhieuHoanTac(const StackHoanTac& st) {
-    // TODO: peek
-    return nullptr;
+    if (stackHoanTacRong(st)) {
+        return nullptr;
+    }
+    return st.top->phieu;
 }
 
 NodePhieu* layPhieuHoanTac(StackHoanTac& st) {
-    // TODO: pop
-    return nullptr;
+    if (stackHoanTacRong(st)) {
+        return nullptr;
+    }
+
+    NodeHoanTac* temp = st.top;
+    NodePhieu* phieu = temp->phieu;
+    st.top = temp->next;
+    delete temp;
+    return phieu;
 }
 
 void giaiPhongStackHoanTac(StackHoanTac& st) {
-    // TODO
+    while (st.top != nullptr) {
+        NodeHoanTac* temp = st.top;
+        st.top = st.top->next;
+        delete temp;
+    }
 }
 
 NodePhieu* hoanTacPhieuGanNhat(StackHoanTac& st) {
-    // TODO: pop phieu gan nhat va dat daHoanTac = true
+    while (!stackHoanTacRong(st)) {
+        NodePhieu* phieu = layPhieuHoanTac(st);
+        if (phieu != nullptr && !phieu->data.daHoanTac) {
+            phieu->data.daHoanTac = true;
+            return phieu;
+        }
+    }
     return nullptr;
 }
