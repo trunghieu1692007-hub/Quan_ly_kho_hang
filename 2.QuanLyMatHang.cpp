@@ -3,6 +3,7 @@
 // moi node co |chieu cao trai - chieu cao phai| <= 1  =>  chieu cao cay = O(log n).
 #include "2.QuanLyMatHang.h"
 #include <iomanip>
+#include <iostream>
 
 // ============================================================
 // ----- Ham ho tro can bang -----
