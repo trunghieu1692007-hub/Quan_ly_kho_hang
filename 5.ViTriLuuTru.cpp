@@ -1,5 +1,5 @@
 #include "5.ViTriLuuTru.h"
-
+#include <iostream>
 // 1. Khoi tao so do kho
 void khoiTaoSoDo(SoDoKho& sd, const Kho& kho) {
     sd.maKho = kho.maKho;
