@@ -1,35 +1,61 @@
-# Hệ Thống Quản Lý Kho Hàng 
+# Hệ thống quản lý kho hàng
 
-Dự án bài tập lớn môn Cấu trúc Dữ liệu & Giải thuật bằng C++, ứng dụng cấu trúc **Danh sách liên kết đơn (Singly Linked List)** để quản lý danh mục hàng hóa trong kho.
+Bài tập lớn môn Cấu trúc dữ liệu và Giải thuật (C++). Không dùng container STL (`vector`, `map`, `stack`, `queue`, `sort()`...): mọi cấu trúc dữ liệu đều tự cài đặt.
 
-## Các chức năng chính
-- Thao tác kho: Nhập thêm hàng, xuất hàng (kiểm tra tồn kho an toàn).
-- Tìm kiếm sản phẩm theo Mã (ID) và theo Tên.
-- Thống kê sản phẩm sắp hết hàng (dưới ngưỡng an toàn).
-- Sắp xếp danh mục theo số lượng (tăng dần) và đơn giá (giảm dần).
+## Chức năng và cấu trúc dữ liệu
 
-## Cấu trúc thư mục
-- `SanPham.h`: Định nghĩa cấu trúc `sanPham` và `node`.
-- `ThaoTacKho.h` / `ThaoTacKho.cpp`: Các thao tác thêm, xuất, nhập, xóa hàng hóa.
-- `HienThi_TimKiem_ThongKe.h` / `.cpp`: Tìm kiếm, hiển thị và thống kê kho.
-- `SapXep.h` / `SapXep.cpp`: Các thuật toán sắp xếp danh sách liên kết.
-- `DangNhap.h` / `DangNhap.cpp`: Xác thực đăng nhập vào hệ thống.
-- `main.cpp`: Giao diện dòng lệnh (CLI) điều hướng toàn bộ chương trình.
+| File | Chức năng | Cấu trúc dữ liệu | Chương sách |
+|---|---|---|---|
+| `2.QuanLyMatHang` | Thêm, sửa, xóa, tìm mặt hàng theo mã | Cây AVL | 6.3 |
+| `3.XuatKhoFIFO` | Nhập lô, xuất kho lô cũ trước | Hàng đợi (DSLK) | 3.5 |
+| `4.XepChong` | Xếp / lấy pallet | Ngăn xếp (DSLK) | 3.4 |
+| `5.ViTriLuuTru` | Sơ đồ dãy - kệ - tầng | Mảng 3 chiều | 3.2 |
+| `6.CanhBao` | Cảnh báo hết hạn, tồn thấp | Duyệt tuần tự, duyệt cây | 6.1, 4.2 |
+| `7.SapXepTimKiem` | Sắp xếp, tìm theo tên | Quick sort, tìm nhị phân / tuần tự | 5.4, 6.1 |
+| `8.LichSu` | Lịch sử phiếu, hoàn tác | DSLK đơn + ngăn xếp | 3.3, 3.4 |
+| `9.DieuChuyen` | Nhiều kho, đường đi ngắn nhất | Đồ thị (danh sách kề) + Dijkstra | 7.2, 7.6 |
+| `11.KhoTong` | Nối 8 module (tồn kho luôn khớp) | DSLK các hàng đợi lô | 3.3 |
+| `12.LuuFile` | Đọc / ghi file `.txt` | Tự tách trường theo `|` | — |
+| `main.cpp` | Menu 0-23 | | |
 
-## Hướng dẫn biên dịch và chạy
-Mở Terminal tại thư mục gốc và chạy lệnh:
+## Biên dịch và chạy
+
 ```bash
-g++ main.cpp ThaoTacKho.cpp HienThi_TimKiem_ThongKe.cpp SapXep.cpp DangNhap.cpp -o main
-./main
-## Các thao tác trước khi code
-Kéo code về bằng git clone 
-Mở terminal trong vs code và dùng câu lệnh git switch "Tên branch mà mình phụ trách"
-Code xong thì up lên nhánh của mình, KHÔNG UP LÊN NHÁNH MAIN
-VD : làm chức năng QuanLyMatHang
+g++ -std=c++17 main.cpp 2.QuanLyMatHang.cpp 3.XuatKhoFIFO.cpp 4.XepChong.cpp 5.ViTriLuuTru.cpp 6.CanhBao.cpp 7.SapXepTimKiem.cpp 8.LichSu.cpp 9.DieuChuyen.cpp 11.KhoTong.cpp 12.LuuFile.cpp -o QuanLyKho
+./QuanLyKho        # Windows: QuanLyKho.exe
+```
+
+- Chạy ở thư mục gốc repo để chương trình tìm thấy `data/`.
+- Khi mở, chương trình đọc `data/` (8 mặt hàng mẫu) và hỏi ngày làm việc.
+- Chọn `23` hoặc trả lời `1` khi thoát để lưu lại vào `data/`.
+
+## Kiểm thử
+
+```bash
+g++ -std=c++17 test_KhoTong.cpp 2.QuanLyMatHang.cpp 3.XuatKhoFIFO.cpp 4.XepChong.cpp 5.ViTriLuuTru.cpp 6.CanhBao.cpp 7.SapXepTimKiem.cpp 8.LichSu.cpp 9.DieuChuyen.cpp 11.KhoTong.cpp 12.LuuFile.cpp -o test_KhoTong
+./test_KhoTong
+```
+
+Các file `test_*.cpp` khác kiểm thử từng module riêng (mỗi file có `main()` riêng, biên dịch từng file một).
+
+## Định dạng file dữ liệu (`data/`)
+
+Mỗi dòng một bản ghi, các trường cách nhau bởi `|`.
+
+| File | Nội dung mỗi dòng |
+|---|---|
+| `kho.txt` | `KHO|ma|ten|diaChi|soDay|soKe|soTang` (dòng đầu = kho chính) hoặc `TUYEN|nguon|dich|km` |
+| `mathang.txt` | `ma|ten|dvt|donGia|coHSD(0/1)|tonToiThieu|soLuongTon` |
+| `lo.txt` | `maLo|maHang|soLuong|ngay|thang|nam nhập|ngay|thang|nam hạn` (theo thứ tự FIFO, hạn `0|0|0` = không có hạn) |
+| `pallet.txt` | `maPallet|maLo|soLuong|trongLuong|day|ke` (từ đáy chồng lên đỉnh) |
+| `lichsu.txt` | `maPhieu|maLo|maKho|maKhoDich|loai|ngay|thang|nam|soLuong|daHoanTac(0/1)` |
+
+## Làm việc nhóm
+
+```bash
 git clone https://github.com/trunghieu1692007-hub/Quan_ly_kho_hang.git
 cd Quan_ly_kho_hang
-git checkout QuanLyMatHang
+git checkout <ten-nhanh-cua-minh>
+```
 
-Tự hoàn thiện nhánh của mình, kiểm tra chức năng
-Làm xong thì đẩy lên nhánh chức năng của mình
-chỉ code hàm ở file.cpp, file.h dùng để khai báo nguyên mẫu hàm
+Code xong thì đẩy lên nhánh của mình, tạo pull request. Không đẩy thẳng lên `main`.
