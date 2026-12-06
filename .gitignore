@@ -3,3 +3,5 @@
 *.out
 .vscode/
 *.bin
+QuanLyKho.db
+QuanLyKho_Backup.db
