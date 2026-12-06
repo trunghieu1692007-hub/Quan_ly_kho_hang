@@ -33,3 +33,7 @@ git checkout QuanLyMatHang
 Tự hoàn thiện nhánh của mình, kiểm tra chức năng
 Làm xong thì đẩy lên nhánh chức năng của mình
 chỉ code hàm ở file.cpp, file.h dùng để khai báo nguyên mẫu hàm
+
+Cách chạy chương trình : 
+Tải MSYS2 UCRT64 để biên dịch dự án
+gcc --version không được là phiên bản quá cũ
