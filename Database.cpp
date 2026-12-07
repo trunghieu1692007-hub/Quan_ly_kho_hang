@@ -91,7 +91,7 @@ bool taoBang(sqlite3* db, string& loi) {
 }
 
 bool taiDuLieu(sqlite3* db, CayMatHang& cay,
-               QuanLyLo dsHangDoi[], int& soHangDoi,
+               vector<QuanLyLo>& dsHangDoi,
                Kho dsKho[], SoDoKho dsSoDo[], ChongPallet dsChong[], int& soKhoThucTe,
                DoThiKho& doThi, DanhSachLichSu& lichSu, StackHoanTac& stackHoanTac,
                string& loi) {
@@ -110,10 +110,28 @@ bool taiDuLieu(sqlite3* db, CayMatHang& cay,
     while (sqlite3_step(st) == SQLITE_ROW) {
         LoHang l; l.maLo=colText(st,0); l.maHang=colText(st,1); l.soLuong=sqlite3_column_int(st,2);
         l.ngayNhap=readDate(st,3); l.hanSuDung=readDate(st,6);
-        int idx=-1;
-        for(int i=0;i<soHangDoi;i++) if(dsHangDoi[i].maHang==l.maHang){idx=i;break;}
-        if(idx<0){ if(soHangDoi>=MAX_MAT_HANG){sqlite3_finalize(st);loi="Vuot qua MAX_MAT_HANG khi nap lo hang.";return false;} idx=soHangDoi++; dsHangDoi[idx].maHang=l.maHang; khoiTaoHangDoi(dsHangDoi[idx].hangDoi); }
-        nhapLoVaoHangDoi(dsHangDoi[idx].hangDoi,l);
+        int idx = -1;
+
+// Tìm hàng đợi của mặt hàng này
+        for (int i = 0; i < static_cast<int>(dsHangDoi.size()); i++) {
+            if (dsHangDoi[i].maHang == l.maHang) {
+                idx = i;
+                break;
+            }
+        }
+
+// Nếu chưa có hàng đợi thì tạo mới
+        if (idx == -1) {
+            dsHangDoi.emplace_back();
+
+            idx = static_cast<int>(dsHangDoi.size()) - 1;
+
+            dsHangDoi[idx].maHang = l.maHang;
+            khoiTaoHangDoi(dsHangDoi[idx].hangDoi);
+        }
+
+// Đưa lô hàng vào hàng đợi tương ứng
+        nhapLoVaoHangDoi(dsHangDoi[idx].hangDoi, l);
     }
     sqlite3_finalize(st);
 
@@ -161,7 +179,7 @@ bool taiDuLieu(sqlite3* db, CayMatHang& cay,
 }
 
 bool luuDuLieu(sqlite3* db, const CayMatHang& cay,
-               QuanLyLo dsHangDoi[], int soHangDoi,
+               const vector<QuanLyLo>& dsHangDoi,
                Kho dsKho[], SoDoKho dsSoDo[], ChongPallet dsChong[], int soKhoThucTe,
                const DoThiKho& doThi, const DanhSachLichSu& lichSu, string& loi) {
     (void)dsSoDo; // SoDoKho duoc khoi phuc tu toa do pallet khi nap database.
@@ -184,10 +202,22 @@ bool luuDuLieu(sqlite3* db, const CayMatHang& cay,
         sqlite3_bind_int64(m,4,dsMH[i].donGia);sqlite3_bind_int(m,5,dsMH[i].coHanSuDung);sqlite3_bind_int(m,6,dsMH[i].mucTonToiThieu);sqlite3_bind_int(m,7,dsMH[i].soLuongTon);
         if(sqlite3_step(m)!=SQLITE_DONE){loi=sqlite3_errmsg(db);return fail();}
     }
-    for(int i=0;i<soHangDoi;i++) for(NodeLo* q=dsHangDoi[i].hangDoi.front;q;q=q->next){
-        sqlite3_reset(l);sqlite3_clear_bindings(l);bindText(l,1,q->data.maLo);bindText(l,2,q->data.maHang);sqlite3_bind_int(l,3,q->data.soLuong);
-        bindDate(l,4,q->data.ngayNhap);bindDate(l,7,q->data.hanSuDung);
-        if(sqlite3_step(l)!=SQLITE_DONE){loi=sqlite3_errmsg(db);return fail();}
+    for (int i = 0; i < static_cast<int>(dsHangDoi.size()); i++) {
+        for (NodeLo* q = dsHangDoi[i].hangDoi.front; q != nullptr; q = q->next) {
+            sqlite3_reset(l);
+            sqlite3_clear_bindings(l);
+            bindText(l, 1, q->data.maLo);
+            bindText(l, 2, q->data.maHang);
+            sqlite3_bind_int(l, 3, q->data.soLuong);
+
+            bindDate(l, 4, q->data.ngayNhap);
+            bindDate(l, 7, q->data.hanSuDung);
+
+            if (sqlite3_step(l) != SQLITE_DONE) {
+                loi = sqlite3_errmsg(db);
+                return fail();
+            }
+        }
     }
     for(int i=0;i<soKhoThucTe;i++){
         sqlite3_reset(k);sqlite3_clear_bindings(k);bindText(k,1,dsKho[i].maKho);bindText(k,2,dsKho[i].tenKho);bindText(k,3,dsKho[i].diaChi);

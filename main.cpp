@@ -4,13 +4,14 @@
 #include <string>
 #include "10.TatCa.h"
 #include "Database.h"
+#include <vector>
 
 using namespace std;
 
 const int MAX_KHO_QUAN_LY = MAX_KHO;
 
 CayMatHang cay;
-QuanLyLo dsHangDoi[MAX_MAT_HANG];
+vector<QuanLyLo> dsHangDoi;
 int soHangDoi = 0;
 
 Kho dsKho[MAX_KHO_QUAN_LY];
@@ -23,12 +24,12 @@ DanhSachLichSu lichSu;
 StackHoanTac stackHoanTac;
 
 sqlite3* database = nullptr;
-const char* TEN_DATABASE = "QuanLyKho.db";
+const char* TEN_DATABASE = "QuanLyKho_Lon.db";
 
 void dongBoDatabase() {
     if (!database) return;
     string loi;
-    if (!luuDuLieu(database, cay, dsHangDoi, soHangDoi,
+    if (!luuDuLieu(database, cay, dsHangDoi,
                    dsKho, dsSoDo, dsChong, soKhoThucTe,
                    doThi, lichSu, loi)) {
         cerr << "\n[Loi] Khong the luu du lieu vao SQLite: " << loi << "\n";
@@ -82,18 +83,26 @@ void inNgay(const ngay& d) {
 }
 
 int timHangDoi(const string& maHang) {
-    for (int i = 0; i < soHangDoi; ++i)
-        if (dsHangDoi[i].maHang == maHang) return i;
+    for (int i = 0; i < static_cast<int>(dsHangDoi.size()); ++i) {
+        if (dsHangDoi[i].maHang == maHang)
+            return i;
+    }
     return -1;
 }
 
 int taoHangDoiNeuChuaCo(const string& maHang) {
     int i = timHangDoi(maHang);
     if (i != -1) return i;
-    if (soHangDoi >= MAX_MAT_HANG) return -1;
-    i = soHangDoi++;
+
+    dsHangDoi.emplace_back();
+
+    i = static_cast<int>(dsHangDoi.size()) - 1;
+
     dsHangDoi[i].maHang = maHang;
     khoiTaoHangDoi(dsHangDoi[i].hangDoi);
+
+    soHangDoi = static_cast<int>(dsHangDoi.size());
+
     return i;
 }
 
@@ -239,10 +248,6 @@ void nhapLoHangMenu() {
     }
 
     int idx = taoHangDoiNeuChuaCo(maHang);
-    if (idx == -1) {
-        cout << "Da vuot qua so mat hang co the quan ly!\n";
-        return;
-    }
     int soLoCu = dsHangDoi[idx].hangDoi.soLo;
     nhapLoVaoHangDoi(dsHangDoi[idx].hangDoi, lo);
     if (dsHangDoi[idx].hangDoi.soLo == soLoCu) {
@@ -420,7 +425,7 @@ void menuCanhBao() {
         if (chon == 1) {
             ngay homNay = nhapNgay("Nhap ngay hien tai:");
             int soNgay = nhapSoNguyen("Canh bao truoc bao nhieu ngay? ");
-            for (int i = 0; i < soHangDoi; ++i)
+            for (int i = 0; i < static_cast<int>(dsHangDoi.size()); ++i)
                 quetCanhBaoHetHan(dsHangDoi[i].hangDoi, homNay, soNgay);
         } else if (chon == 2) quetCanhBaoTonThap(cay);
         else if (chon != 0) cout << "Lua chon khong hop le!\n";
@@ -438,23 +443,23 @@ void menuSapXepTimKiem() {
              << "3. Sap xep theo ton kho (giam dan)\n4. Sap xep theo don gia (giam dan)\n"
              << "5. Tim nhi phan theo ma\n6. Tim tuyen tinh theo ten\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
-        MatHang a[MAX_MAT_HANG];
-        int n = layTatCaMatHang(cay, a, MAX_MAT_HANG);
+        vector<MatHang> a(cay.soPhanTu);
+        int n = layTatCaMatHang(cay, a.data(), static_cast<int>(a.size()));
         if (chon >= 1 && chon <= 4) {
-            if (chon == 1) sapXepTheoMa(a, n);
-            if (chon == 2) sapXepTheoTen(a, n);
-            if (chon == 3) sapXepTheoTon(a, n);
-            if (chon == 4) sapXepTheoDonGia(a, n);
-            inMangMatHang(a, n);
+            if (chon == 1) sapXepTheoMa(a.data(), n);
+            if (chon == 2) sapXepTheoTen(a.data(), n);
+            if (chon == 3) sapXepTheoTon(a.data(), n);
+            if (chon == 4) sapXepTheoDonGia(a.data(), n);
+            inMangMatHang(a.data(), n);
         } else if (chon == 5) {
-            sapXepTheoMa(a, n);
+            sapXepTheoMa(a.data(), n);
             string ma = nhapChuoi("Ma hang can tim: ");
-            int pos = timNhiPhanTheoMa(a, n, ma);
+            int pos = timNhiPhanTheoMa(a.data(), n, ma);
             if (pos == -1) cout << "Khong tim thay!\n";
             else inMangMatHang(&a[pos], 1);
         } else if (chon == 6) {
             string ten = nhapChuoi("Ten hang can tim: ");
-            int pos = timTheoTen(a, n, ten);
+            int pos = timTheoTen(a.data(), n, ten);
             if (pos == -1) cout << "Khong tim thay!\n";
             else inMangMatHang(&a[pos], 1);
         } else if (chon != 0) cout << "Lua chon khong hop le!\n";
@@ -481,8 +486,8 @@ void menuLichSu() {
             if (p->data.loaiPhieu == "XUAT") {
                 maHang = p->data.maLo; // maHang duoc luu tai truong maLo cho phieu XUAT
             } else {
-                for (int i = 0; i < soHangDoi; ++i) {
-                    for (NodeLo* q = dsHangDoi[i].hangDoi.front; q; q = q->next)
+                for (int i = 0; i < static_cast<int>(dsHangDoi.size()); ++i) {
+                    for (NodeLo* q = dsHangDoi[i].hangDoi.front; q; q = q->next) 
                         if (q->data.maLo == p->data.maLo) maHang = q->data.maHang;
                 }
             }
@@ -549,10 +554,15 @@ void menuDieuChuyen() {
 
 void giaiPhongDuLieu() {
     giaiPhongCay(cay);
-    for (int i = 0; i < soHangDoi; ++i)
+    for (int i = 0; i < static_cast<int>(dsHangDoi.size()); ++i)
         giaiPhongHangDoi(dsHangDoi[i].hangDoi);
+    
+    dsHangDoi.clear();
+    soHangDoi = 0;
+
     for (int i = 0; i < soKhoThucTe; ++i)
         giaiPhongChong(dsChong[i]);
+
     giaiPhongDoThi(doThi);
     giaiPhongStackHoanTac(stackHoanTac);
     giaiPhongLichSu(lichSu);
@@ -576,13 +586,16 @@ int main() {
         giaiPhongDuLieu();
         return 1;
     }
-    if (!taiDuLieu(database, cay, dsHangDoi, soHangDoi,
+    if (!taiDuLieu(database, cay, dsHangDoi, 
                    dsKho, dsSoDo, dsChong, soKhoThucTe,
                    doThi, lichSu, stackHoanTac, loiDatabase)) {
         cerr << "Khong the nap du lieu tu SQLite: " << loiDatabase << "\n";
         sqlite3_close(database); database = nullptr;
         giaiPhongDuLieu();
         return 1;
+    }
+    else {
+        soHangDoi = static_cast<int>(dsHangDoi.size());
     }
     cout << "Da ket noi SQLite: " << TEN_DATABASE << "\n";
     cout << "Da nap " << cay.soPhanTu << " mat hang, " << soHangDoi
