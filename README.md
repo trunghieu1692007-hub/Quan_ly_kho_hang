@@ -20,6 +20,19 @@ SQLite chỉ dùng để **lưu dữ liệu xuống file** giữa các lần ch�
 
 Quản lý hàng đợi lô của từng mặt hàng: mảng động tự cài, giữ thứ tự theo mã, tìm bằng tìm kiếm nhị phân (`11.DanhSachHangDoi`).
 
+### Điểm nhấn của từng chức năng
+
+| Chức năng | Điểm nhấn | Menu |
+|---|---|---|
+| Mặt hàng | Vẽ cây AVL, thấy cây luôn cân bằng | 1 → 6 |
+| Xuất FIFO | Xuất thử: xem trước lô nào bị lấy rồi mới xác nhận | 2 → 4, 2 → 2 |
+| Xếp chồng | Vẽ chồng pallet đứng + thanh tải trọng (tối đa 2000 kg/chồng) | 3 → 3 |
+| Vị trí | Sơ đồ kho dạng lưới + % lấp đầy | 4 → 2 |
+| Cảnh báo | Gợi ý số lượng nên nhập thêm | 5 → 2 |
+| Sắp xếp | Top 10 mặt hàng giá trị tồn cao nhất (sắp xếp chọn k vòng) | 6 → 7 |
+| Lịch sử | Lọc theo mã hàng / loại phiếu | 7 → 3 |
+| Điều chuyển | Bảng khoảng cách từ 1 kho + gợi ý kho gần nhất còn chỗ | 8 → 5, 8 → 4 |
+
 ## 2. Cấu trúc thư mục
 
 ```

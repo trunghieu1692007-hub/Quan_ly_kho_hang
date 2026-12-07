@@ -97,6 +97,42 @@ int main() {
     kt(timPhieu(ls, "P1") != nullptr && timPhieu(ls, "P9") == nullptr, "tim phieu");
     giaiPhongStackHoanTac(sh); giaiPhongLichSu(ls);
 
+    // 6. Nang cap: xuat thu, tai trong, top gia tri, kho gan nhat
+    HangDoiLo q2; khoiTaoHangDoi(q2);
+    nhapLoVaoHangDoi(q2, taoLo("A1", "A", 10));
+    nhapLoVaoHangDoi(q2, taoLo("A2", "A", 20));
+    int soLo;
+    kt(xuatThuFIFO(q2, 15, soLo) == 15 && soLo == 2, "xuat thu 15 dung 2 lo");
+    kt(q2.soLo == 2 && tongTonHangDoi(q2) == 30, "xuat thu khong doi hang doi");
+    kt(xuatThuFIFO(q2, 99, soLo) == 30, "xuat thu vuot ton");
+    giaiPhongHangDoi(q2);
+
+    ChongPallet c2; khoiTaoChong(c2, 5);
+    for (int i = 0; i < 3; i++) { Pallet p; p.maPallet = "Q" + to_string(i); p.trongLuong = 100 * (i + 1); xepLenChong(c2, p); }
+    kt(tongTrongLuong(c2) == 600, "tong trong luong");
+    giaiPhongChong(c2);
+
+    MatHang m3[4];
+    sinhMatHangNgauNhien(m3, 4, 3u);
+    m3[0].soLuongTon = 1; m3[0].donGia = 10;
+    m3[1].soLuongTon = 5; m3[1].donGia = 1000;
+    m3[2].soLuongTon = 2; m3[2].donGia = 100;
+    m3[3].soLuongTon = 0; m3[3].donGia = 99999;
+    string ma1 = m3[1].maHang, ma2 = m3[2].maHang;
+    inTopGiaTriTon(m3, 4, 2);
+    kt(m3[0].maHang == ma1 && m3[1].maHang == ma2, "top gia tri dung thu tu");
+
+    DoThiKho g; khoiTaoDoThi(g);
+    const char* tenKho[] = {"A", "B", "C", "D"};
+    for (int i = 0; i < 4; i++) { Kho kk; kk.maKho = tenKho[i]; themKhoVaoDoThi(g, kk); }
+    themTuyen(g, "A", "B", 10); themTuyen(g, "B", "C", 5); themTuyen(g, "A", "C", 30);
+    bool cho[4] = {true, false, true, true};          // B het cho, D khong co duong
+    double km;
+    kt(timKhoGanNhat(g, "A", cho, km) == 2 && km == 15, "kho gan nhat con cho la C (15 km qua B)");
+    bool khongCho[4] = {false, false, false, true};
+    kt(timKhoGanNhat(g, "A", khongCho, km) == -1, "khong kho nao den duoc");
+    giaiPhongDoThi(g);
+
     cout << "Dat: " << dat << "  Truot: " << truot << "\n";
     return truot != 0;
 }

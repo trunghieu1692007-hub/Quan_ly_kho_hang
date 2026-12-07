@@ -167,3 +167,36 @@ void inMangMatHang(const MatHang a[], int n) {
     }
     cout << "====================================================================================================\n";
 }
+
+// ============================================================
+// ----- Nang cap: top gia tri ton kho -----
+// ============================================================
+
+static long long giaTriTon(const MatHang& m) {
+    return (long long)m.soLuongTon * m.donGia;
+}
+
+// Muc dich: dung sap xep chon (Selection Sort, muc 5.2.2) nhung chi chay k vong dau:
+// moi vong chon mat hang gia tri lon nhat trong phan con lai, dua len dau. Chi can k phan tu
+// dau tien nen khong phai sap xep ca mang.
+void inTopGiaTriTon(MatHang a[], int n, int k) {
+    if (k > n) k = n;
+    long long tongKho = 0;
+    for (int i = 0; i < n; i++) tongKho += giaTriTon(a[i]);
+    for (int i = 0; i < k; i++) {
+        int lonNhat = i;
+        for (int j = i + 1; j < n; j++)
+            if (giaTriTon(a[j]) > giaTriTon(a[lonNhat])) lonNhat = j;
+        hoanDoi(a[i], a[lonNhat]);
+    }
+    cout << "\n===== TOP " << k << " MAT HANG GIA TRI TON CAO NHAT =====\n";
+    cout << left << setw(4) << "#" << setw(10) << "Ma" << setw(25) << "Ten" << right
+         << setw(8) << "Ton" << setw(12) << "Don gia" << setw(16) << "Gia tri" << setw(8) << "%" << "\n";
+    for (int i = 0; i < k; i++) {
+        long long gt = giaTriTon(a[i]);
+        cout << left << setw(4) << i + 1 << setw(10) << a[i].maHang << setw(25) << a[i].tenHang << right
+             << setw(8) << a[i].soLuongTon << setw(12) << a[i].donGia << setw(16) << gt
+             << setw(7) << (tongKho == 0 ? 0 : gt * 100 / tongKho) << "%\n";
+    }
+    cout << "Tong gia tri ton kho: " << tongKho << "\n";
+}

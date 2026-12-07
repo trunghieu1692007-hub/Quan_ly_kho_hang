@@ -148,3 +148,26 @@ NodePhieu* hoanTacPhieuGanNhat(StackHoanTac& st) {
     }
     return nullptr;
 }
+
+// ============================================================
+// ----- Nang cap: loc lich su -----
+// ============================================================
+
+// Muc dich: duyet DSLK tu head, chi in phieu khop ma hang va/hoac loai phieu.
+int inLichSuLoc(const DanhSachLichSu& ds, const string& maHang, const string& loaiPhieu) {
+    int dem = 0, tongSL = 0;
+    for (NodePhieu* cur = ds.head; cur != nullptr; cur = cur->next) {
+        const PhieuNhapXuat& p = cur->data;
+        if (!maHang.empty() && p.maHang != maHang) continue;
+        if (!loaiPhieu.empty() && p.loaiPhieu != loaiPhieu) continue;
+        dem++;
+        if (!p.daHoanTac) tongSL += p.soLuong;
+        cout << dem << ". " << p.maPhieu << " | " << p.loaiPhieu << " | Ma hang: " << p.maHang
+             << " | Ma lo: " << p.maLo << " | SL: " << p.soLuong
+             << " | Ngay: " << p.ngayLap.date << "/" << p.ngayLap.month << "/" << p.ngayLap.year
+             << (p.daHoanTac ? " | Da hoan tac" : "") << "\n";
+    }
+    if (dem == 0) cout << "Khong co phieu nao phu hop.\n";
+    else cout << "Tim thay " << dem << " phieu, tong so luong (con hieu luc): " << tongSL << "\n";
+    return dem;
+}

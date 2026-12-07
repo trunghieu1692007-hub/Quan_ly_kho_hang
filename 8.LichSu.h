@@ -40,3 +40,7 @@ void giaiPhongStackHoanTac(StackHoanTac& st);
 // Lay phieu gan nhat ra khoi stack va danh dau daHoanTac = true.
 // Nguoi goi tu dao nguoc tac dong len ton kho (nhap -> tru, xuat -> cong, dieu chuyen -> chuyen lai).
 NodePhieu* hoanTacPhieuGanNhat(StackHoanTac& st);
+
+// ----- Nang cap -----
+// In cac phieu thoa dieu kien loc; chuoi rong = khong loc theo tieu chi do. Tra ve so phieu tim thay.
+int inLichSuLoc(const DanhSachLichSu& ds, const string& maHang, const string& loaiPhieu);

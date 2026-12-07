@@ -216,3 +216,32 @@ void inSoDo(const SoDoKho& sd) {
     cout << "So o da dung: " << demODaDung(sd) << "\n";
     cout << "===============================\n";
 }
+
+// ============================================================
+// ----- Nang cap: so do dang luoi -----
+// ============================================================
+
+// Muc dich: nhin toan kho tren mot man hinh. O ghi "so tang da dung", "." neu ke trong, "F" neu day.
+void inSoDoLuoi(const SoDoKho& sd) {
+    cout << "\nSo do kho " << sd.maKho << " (o = so tang da dung / " << sd.soTang
+         << ", . = trong, F = day)\n       ";
+    for (int k = 0; k < sd.soKe; k++) cout << "K" << k + 1 << (k + 1 < 10 ? "  " : " ");
+    cout << "\n";
+    for (int d = 0; d < sd.soDay; d++) {
+        cout << "Day " << d + 1 << (d + 1 < 10 ? "  " : " ");
+        for (int k = 0; k < sd.soKe; k++) {
+            int dung = 0;
+            for (int t = 0; t < sd.soTang; t++)
+                if (!sd.o[d][k][t].empty()) dung++;
+            if (dung == 0) cout << " .  ";
+            else if (dung == sd.soTang) cout << " F  ";
+            else cout << " " << dung << "  ";
+        }
+        cout << "\n";
+    }
+    int tong = sd.soDay * sd.soKe * sd.soTang;
+    int daDung = demODaDung(sd);
+    int phanTram = (tong == 0) ? 0 : daDung * 100 / tong;
+    cout << "Lap day: " << daDung << "/" << tong << " o (" << phanTram << "%)  ["
+         << string(phanTram / 5, '#') << string(20 - phanTram / 5, '.') << "]\n";
+}

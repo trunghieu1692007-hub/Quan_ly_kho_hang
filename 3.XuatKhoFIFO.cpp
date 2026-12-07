@@ -238,3 +238,27 @@ bool goLoTheoMa(HangDoiLo& q, const string& maLo, LoHang& lo) {
     q.soLo--;
     return true;
 }
+
+// ============================================================
+// ----- Nang cap: xuat thu -----
+// ============================================================
+
+// Muc dich: duyet hang doi tu dau, tinh truoc lo nao bi lay bao nhieu, chi in ra, khong dequeue.
+// Vao: q, soLuong. Ra: so luong co the xuat; soLoDung qua tham so.
+int xuatThuFIFO(const HangDoiLo& q, int soLuong, int& soLoDung) {
+    soLoDung = 0;
+    int conCan = soLuong;
+    cout << "Du kien lay (theo thu tu nhap truoc - xuat truoc):\n";
+    for (NodeLo* p = q.front; p != nullptr && conCan > 0; p = p->next) {
+        int lay = (p->data.soLuong < conCan) ? p->data.soLuong : conCan;
+        conCan -= lay;
+        soLoDung++;
+        cout << "  " << soLoDung << ". Lo " << p->data.maLo << ": lay " << lay << "/" << p->data.soLuong;
+        if (lay == p->data.soLuong) cout << " (het lo)";
+        if (p->data.hanSuDung.year != 0)
+            cout << "  HSD " << p->data.hanSuDung.date << "/" << p->data.hanSuDung.month << "/" << p->data.hanSuDung.year;
+        cout << "\n";
+    }
+    if (conCan > 0) cout << "  Thieu " << conCan << " so voi yeu cau!\n";
+    return soLuong - conCan;
+}

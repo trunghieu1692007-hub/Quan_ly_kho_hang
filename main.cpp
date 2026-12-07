@@ -110,11 +110,15 @@ int timKhoPallet(const string& maPallet, int& day, int& ke, int& tang) {
     return -1;
 }
 
-// Tim o [day][ke] dau tien cua kho con cho xep pallet. false neu kho day.
-bool timCotConCho(int ik, int& day, int& ke) {
+// Tim o [day][ke] dau tien cua kho con cho xep them pallet nang trongLuongThem kg
+// (chong chua day va khong vuot tai trong). false neu khong co.
+bool timCotConCho(int ik, int& day, int& ke, int trongLuongThem = 0) {
     for (int d = 0; d < dsSoDo[ik].soDay; d++)
         for (int k = 0; k < dsSoDo[ik].soKe; k++)
-            if (!chongDay(dsChong[ik][d][k])) { day = d; ke = k; return true; }
+            if (!chongDay(dsChong[ik][d][k]) &&
+                tongTrongLuong(dsChong[ik][d][k]) + trongLuongThem <= TAI_TRONG_TOI_DA_CHONG) {
+                day = d; ke = k; return true;
+            }
     return false;
 }
 
@@ -256,12 +260,10 @@ void xuatLoHangMenu() {
         cout << "So luong xuat khong hop le hoac vuot ton kho (ton: " << mh->soLuongTon << ")!\n";
         return;
     }
-    // Dem so lo se bi dung (chi doc, chua thay doi hang doi)
-    int soLoDung = 0, conLai = sl;
-    for (NodeLo* p = q.front; p != nullptr && conLai > 0; p = p->next) {
-        conLai -= p->data.soLuong;
-        soLoDung++;
-    }
+    // Xuat thu: xem truoc lo nao bi lay, roi moi xac nhan
+    int soLoDung = 0;
+    xuatThuFIFO(q, sl, soLoDung);
+    if (nhapSoNguyen("Xac nhan xuat? (1: Co, 0: Huy): ") != 1) { cout << "Da huy.\n"; return; }
     string maPhieu;
     while (true) {
         maPhieu = nhapMaPhieuMoi("Ma phieu xuat (bo trong de huy): ");
@@ -299,7 +301,7 @@ void menuNhapXuat() {
     do {
         cout << "\n===== NHAP XUAT KHO (HANG DOI FIFO) =====\n"
              << "1. Nhap lo hang\n2. Xuat hang theo FIFO\n"
-             << "3. Xem hang doi lo cua mot mat hang\n0. Quay lai\n";
+             << "3. Xem hang doi lo cua mot mat hang\n4. Xuat thu (xem truoc, khong tru kho)\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
         switch (chon) {
             case 1: nhapLoHangMenu(); break;
@@ -308,6 +310,14 @@ void menuNhapXuat() {
                 int i = timHangDoiTheoMa(dsHangDoi, nhapChuoi("Ma hang: "));
                 if (i == -1) cout << "Chua co lo hang nao.\n";
                 else inHangDoi(dsHangDoi.a[i].hangDoi);
+                break;
+            }
+            case 4: {
+                int i = timHangDoiTheoMa(dsHangDoi, nhapChuoi("Ma hang: "));
+                if (i == -1) { cout << "Chua co lo hang nao.\n"; break; }
+                int soLo, sl = nhapSoNguyen("So luong muon xuat: ");
+                int duoc = xuatThuFIFO(dsHangDoi.a[i].hangDoi, sl, soLo);
+                cout << "=> Xuat duoc " << duoc << ", dung " << soLo << " lo.\n";
                 break;
             }
             case 0: break;
@@ -332,8 +342,9 @@ void xepPalletMenu() {
     p.soLuong = nhapSoNguyen("So luong tren pallet: ");
     p.trongLuong = nhapSoNguyen("Trong luong: ");
     if (p.soLuong <= 0 || p.trongLuong <= 0) { cout << "So luong va trong luong phai > 0!\n"; return; }
+    if (p.trongLuong > TAI_TRONG_TOI_DA_CHONG) { cout << "Pallet nang hon tai trong mot chong!\n"; return; }
     int d, k;
-    if (!timCotConCho(ik, d, k)) { cout << "Kho da het cho!\n"; return; }
+    if (!timCotConCho(ik, d, k, p.trongLuong)) { cout << "Kho da het cho (hoac cac chong da qua tai)!\n"; return; }
     p.day = d; p.ke = k;
     xepLenChong(dsChong[ik][d][k], p);                    // stack tu gan tang
     int t = dsChong[ik][d][k].top->data.tang;
@@ -362,7 +373,7 @@ void xemChongMenu() {
             if (!chongRong(dsChong[ik][d][k])) {
                 co = true;
                 cout << "\n-- Day " << d + 1 << ", ke " << k + 1 << " --\n";
-                inChong(dsChong[ik][d][k]);
+                veChong(dsChong[ik][d][k]);
             }
     if (!co) cout << "Kho chua co pallet nao.\n";
 }
@@ -415,14 +426,14 @@ void menuViTri() {
     int chon;
     do {
         cout << "\n===== QUAN LY VI TRI LUU TRU (MANG 3 CHIEU) =====\n"
-             << "1. Tao kho va so do vi tri\n2. Xem so do kho\n3. Tim vi tri pallet\n"
-             << "4. Danh sach kho\n0. Quay lai\n";
+             << "1. Tao kho va so do vi tri\n2. Xem so do kho (dang luoi)\n3. Tim vi tri pallet\n"
+             << "4. Danh sach kho\n5. Xem so do chi tiet tung o\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
         if (chon == 1) taoKhoMenu();
         else if (chon == 2) {
             int i = timKho(nhapChuoi("Ma kho: "));
             if (i == -1) cout << "Khong tim thay kho!\n";
-            else inSoDo(dsSoDo[i]);
+            else inSoDoLuoi(dsSoDo[i]);
         } else if (chon == 3) {
             int d, k, t, i = timKhoPallet(nhapChuoi("Ma pallet: "), d, k, t);
             if (i == -1) cout << "Khong tim thay pallet!\n";
@@ -434,6 +445,10 @@ void menuViTri() {
                      << dsKho[i].soDay << "x" << dsKho[i].soKe << "x" << dsKho[i].soTang
                      << "  (da dung " << demODaDung(dsSoDo[i]) << " o)\n";
             if (soKhoThucTe == 0) cout << "Chua co kho nao.\n";
+        } else if (chon == 5) {
+            int i = timKho(nhapChuoi("Ma kho: "));
+            if (i == -1) cout << "Khong tim thay kho!\n";
+            else inSoDo(dsSoDo[i]);
         } else if (chon != 0) cout << "Lua chon khong hop le!\n";
         if (chon == 1) dongBoDatabase();
     } while (chon != 0);
@@ -469,9 +484,10 @@ void menuSapXepTimKiem() {
         cout << "\n===== SAP XEP VA TIM KIEM =====\n"
              << "1. Sap xep theo ma (tang dan)\n2. Sap xep theo ten (A-Z)\n"
              << "3. Sap xep theo ton kho (giam dan)\n4. Sap xep theo don gia (giam dan)\n"
-             << "5. Tim nhi phan theo ma\n6. Tim tuan tu theo ten\n0. Quay lai\n";
+             << "5. Tim nhi phan theo ma\n6. Tim tuan tu theo ten\n"
+             << "7. Top 10 mat hang gia tri ton cao nhat\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
-        if (chon < 1 || chon > 6) {
+        if (chon < 1 || chon > 7) {
             if (chon != 0) cout << "Lua chon khong hop le!\n";
             continue;
         }
@@ -488,6 +504,8 @@ void menuSapXepTimKiem() {
             int pos = timNhiPhanTheoMa(a, n, nhapChuoi("Ma hang can tim: "));
             if (pos == -1) cout << "Khong tim thay!\n";
             else inMangMatHang(&a[pos], 1);
+        } else if (chon == 7) {
+            inTopGiaTriTon(a, n, 10);
         } else {
             int pos = timTheoTen(a, n, nhapChuoi("Ten hang can tim: "));
             if (pos == -1) cout << "Khong tim thay!\n";
@@ -511,7 +529,7 @@ bool chuyenPallet(const string& maPallet, int ikNguon, int ikDich, string& lyDo)
         return false;
     }
     int dm, km;
-    if (!timCotConCho(ikDich, dm, km)) { lyDo = "Kho dich het cho."; return false; }
+    if (!timCotConCho(ikDich, dm, km, dinh->trongLuong)) { lyDo = "Kho dich het cho."; return false; }
     Pallet p;
     layRaKhoiChong(dsChong[ikNguon][d][k], p);
     giaiPhongO(dsSoDo[ikNguon], d, k, p.tang);
@@ -530,7 +548,10 @@ void dieuChuyenPalletMenu() {
     cout << "Pallet dang o kho " << dsKho[ikNguon].maKho << ".\n";
     // Goi y: kho gan nhat (Dijkstra) con cho trong
     bool conCho[MAX_KHO];
-    for (int i = 0; i < soKhoThucTe; i++) { int dd, kk; conCho[i] = timCotConCho(i, dd, kk); }
+    int trongLuong = 0;                                   // trong luong pallet can chuyen
+    for (NodePallet* q = dsChong[ikNguon][d][k].top; q != nullptr; q = q->next)
+        if (q->data.maPallet == maPallet) trongLuong = q->data.trongLuong;
+    for (int i = 0; i < soKhoThucTe; i++) { int dd, kk; conCho[i] = timCotConCho(i, dd, kk, trongLuong); }
     double kmGoiY;
     int goiY = timKhoGanNhat(doThi, dsKho[ikNguon].maKho, conCho, kmGoiY);
     if (goiY != -1) cout << "Goi y: kho gan nhat con cho la " << dsKho[goiY].maKho
@@ -552,7 +573,7 @@ void dieuChuyenPalletMenu() {
     if (dinh->maPallet != maPallet) {
         cout << "Pallet dang bi pallet " << dinh->maPallet << " de len (LIFO), phai lay pallet do ra truoc!\n"; return;
     }
-    if (!timCotConCho(ikDich, dm, km)) { cout << "Kho dich het cho!\n"; return; }
+    if (!timCotConCho(ikDich, dm, km, dinh->trongLuong)) { cout << "Kho dich het cho!\n"; return; }
     string maPhieu = nhapMaPhieuMoi("Ma phieu dieu chuyen (bo trong de huy): ");
     if (maPhieu.empty()) { cout << "Da huy.\n"; return; }
     ngay ngayLap = nhapNgay("Ngay dieu chuyen:");
@@ -640,7 +661,7 @@ string lyDoKhongHoanTac(const PhieuNhapXuat& p) {
         Pallet* dinh = xemDinhChong(dsChong[ikDich][d][k]);
         if (!dinh || dinh->maPallet != p.maPallet) return "Pallet dang bi pallet khac de len.";
         int dm, km;
-        if (!timCotConCho(ikNguon, dm, km)) return "Kho nguon het cho.";
+        if (!timCotConCho(ikNguon, dm, km, dinh->trongLuong)) return "Kho nguon het cho.";
         return "";
     }
     return "Loai phieu khong ho tro hoan tac.";
@@ -703,10 +724,17 @@ void menuLichSu() {
     int chon;
     do {
         cout << "\n===== LICH SU VA HOAN TAC (DSLK + STACK) =====\n"
-             << "1. Xem lich su phieu\n2. Hoan tac phieu gan nhat\n0. Quay lai\n";
+             << "1. Xem lich su phieu\n2. Hoan tac phieu gan nhat\n3. Loc lich su\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
         if (chon == 1) inLichSu(lichSu);
         else if (chon == 2) { hoanTacMenu(); dongBoDatabase(); }
+        else if (chon == 3) {
+            cout << "Nhap 0 de bo qua mot tieu chi.\n";
+            string ma = nhapChuoi("Ma hang: ");
+            int loai = nhapSoNguyen("Loai phieu (1: NHAP, 2: XUAT, 3: DIEU_CHUYEN, 0: tat ca): ");
+            string tenLoai = (loai == 1) ? "NHAP" : (loai == 2) ? "XUAT" : (loai == 3) ? "DIEU_CHUYEN" : "";
+            inLichSuLoc(lichSu, ma == "0" ? "" : ma, tenLoai);
+        }
         else if (chon != 0) cout << "Lua chon khong hop le!\n";
     } while (chon != 0);
 }

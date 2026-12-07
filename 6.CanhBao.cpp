@@ -89,12 +89,15 @@ static void duyetCayCanhBaoTon(const NodeMatHang* goc, bool& coCanhBao) {
     if (tonThap(goc->data)) {
         coCanhBao = true;
         int thieuHut = goc->data.mucTonToiThieu - goc->data.soLuongTon;
-        cout << left 
+        // Goi y: nhap them de ton dat gap doi muc toi thieu (con du hang cho dot sau)
+        int nenNhap = 2 * goc->data.mucTonToiThieu - goc->data.soLuongTon;
+        cout << left
              << setw(12) << goc->data.maHang
              << setw(25) << goc->data.tenHang
              << setw(15) << goc->data.soLuongTon
              << setw(15) << goc->data.mucTonToiThieu
-             << setw(15) << thieuHut << "\n";
+             << setw(12) << thieuHut
+             << nenNhap << (goc->data.soLuongTon == 0 ? "  (HET HANG)" : "") << "\n";
     }
 
     duyetCayCanhBaoTon(goc->phai, coCanhBao);
@@ -108,7 +111,8 @@ void quetCanhBaoTonThap(const CayMatHang& cay) {
          << setw(25) << "Ten Hang"
          << setw(15) << "Ton Hien Tai"
          << setw(15) << "Muc Toi Thieu"
-         << setw(15) << "Thieu Hut" << "\n";
+         << setw(12) << "Thieu Hut"
+         << "Nen nhap them" << "\n";
     cout << "-----------------------------------------------------------------\n";
 
     bool coCanhBao = false;
@@ -116,6 +120,8 @@ void quetCanhBaoTonThap(const CayMatHang& cay) {
 
     if (!coCanhBao) {
         cout << ">> Tat ca mat hang deu dam bao muc ton an toan.\n";
+    } else {
+        cout << "(Nen nhap them = so luong de ton dat gap doi muc toi thieu)\n";
     }
     cout << "=================================================================\n";
 }

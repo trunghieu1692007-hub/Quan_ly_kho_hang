@@ -22,3 +22,9 @@ bool layRaKhoiChong(ChongPallet& st, Pallet& p);      // pop, tra pallet tren di
 Pallet* xemDinhChong(ChongPallet& st);                // peek
 void inChong(const ChongPallet& st);
 void giaiPhongChong(ChongPallet& st);
+
+// ----- Nang cap -----
+const int TAI_TRONG_TOI_DA_CHONG = 2000;   // kg, gia dinh moi chong chiu toi da 2 tan
+int tongTrongLuong(const ChongPallet& st);  // tong trong luong cac pallet trong chong
+// Ve chong dung: tang tren cung o tren, kem thanh tai trong
+void veChong(const ChongPallet& st);

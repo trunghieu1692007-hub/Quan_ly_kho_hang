@@ -95,3 +95,33 @@ void giaiPhongChong(ChongPallet& st) {
     }
     st.soPallet = 0;
 }
+
+// ============================================================
+// ----- Nang cap: ve chong va tai trong -----
+// ============================================================
+
+// Muc dich: cong trong luong moi pallet (duyet stack tu dinh xuong day).
+int tongTrongLuong(const ChongPallet& st) {
+    int tong = 0;
+    for (NodePallet* p = st.top; p != nullptr; p = p->next) tong += p->data.trongLuong;
+    return tong;
+}
+
+// Muc dich: ve chong pallet dung nhu ngoai thuc te. Tang trong ve "[   trong   ]".
+// Vi stack duyet tu dinh xuong, tang cao nhat duoc in truoc -> dung thu tu tren xuong duoi.
+void veChong(const ChongPallet& st) {
+    for (int t = st.soTangToiDa - 1; t >= st.soPallet; t--)
+        cout << "  Tang " << t + 1 << " |            trong             |\n";
+    for (NodePallet* p = st.top; p != nullptr; p = p->next) {
+        string nhan = p->data.maPallet + " " + to_string(p->data.trongLuong) + "kg";
+        if (nhan.size() > 26) nhan = nhan.substr(0, 26);
+        cout << "  Tang " << p->data.tang + 1 << " | " << nhan << string(28 - nhan.size(), ' ') << " |"
+             << (p == st.top ? "  <- dinh (lay ra truoc)" : "") << "\n";
+    }
+    cout << "         ==============================\n";
+    int tong = tongTrongLuong(st);
+    int vach = tong * 20 / TAI_TRONG_TOI_DA_CHONG;            // thanh tai trong 20 vach
+    if (vach > 20) vach = 20;
+    cout << "  Tai trong [" << string(vach, '#') << string(20 - vach, '.') << "] "
+         << tong << "/" << TAI_TRONG_TOI_DA_CHONG << " kg\n";
+}

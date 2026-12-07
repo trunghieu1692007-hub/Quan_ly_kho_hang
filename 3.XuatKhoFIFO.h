@@ -35,3 +35,8 @@ void traLoVeDauHangDoi(HangDoiLo& q, const LoHang& lo);
 bool goLoTheoMa(HangDoiLo& q, const string& maLo, LoHang& lo);
 // Tim lo theo ma, nullptr neu khong co.
 LoHang* timLoTheoMa(HangDoiLo& q, const string& maLo);
+
+// ----- Nang cap -----
+// Xuat thu: in cac lo se bi lay neu xuat soLuong, KHONG thay doi hang doi.
+// Ra: so luong co the xuat; soLoDung = so lo se bi lay (qua tham so).
+int xuatThuFIFO(const HangDoiLo& q, int soLuong, int& soLoDung);
