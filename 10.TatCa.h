@@ -8,3 +8,6 @@
 #include "7.SapXepTimKiem.h"
 #include "8.LichSu.h"
 #include "9.DieuChuyen.h"
+#include "13.KiemKe.h"
+#include "14.PhanLoaiABC.h"
+#include "15.HangDoiYeuCau.h"

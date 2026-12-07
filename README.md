@@ -16,7 +16,10 @@ SQLite chỉ dùng để **lưu dữ liệu xuống file** giữa các lần ch�
 | 6 | Sắp xếp và tìm kiếm tồn kho | Quick sort, tìm kiếm nhị phân, tìm tuần tự | 5.4, 6.1 | `7.SapXepTimKiem` |
 | 7 | Lịch sử nhập xuất, hoàn tác phiếu | Danh sách liên kết + ngăn xếp | 3.3, 3.4 | `8.LichSu` |
 | 8 | Điều chuyển pallet giữa các kho | Đồ thị (danh sách kề) + Dijkstra | 7.2, 7.6 | `9.DieuChuyen`, `main.cpp` |
-| 9 | Đo và so sánh hiệu năng | AVL vs tuần tự, quick sort vs sắp xếp chèn, nhị phân vs tuần tự | 5, 6 | `12.HieuNang` |
+| 9 | Kiểm kê: nhập số đếm thực tế, in biên bản chênh lệch, phiếu điều chỉnh (hoàn tác được) | Tìm bằng cây AVL, mảng biên bản, phiếu vào danh sách liên kết + ngăn xếp | 3.2, 3.3, 3.4, 6.3 | `13.KiemKe`, `main.cpp` |
+| 10 | Phân loại ABC theo giá trị tồn (80% / 15% / 5%) | Sắp xếp trộn (merge sort) giảm dần + cộng dồn | 5.3 | `14.PhanLoaiABC` |
+| 11 | Hàng đợi yêu cầu xuất khi thiếu hàng, xử lý theo thứ tự đến | Hàng đợi bằng mảng vòng, lưu file văn bản | 3.5.2 | `15.HangDoiYeuCau` |
+| 12 | Đo và so sánh hiệu năng | AVL vs tuần tự, quick sort vs sắp xếp chèn, nhị phân vs tuần tự | 5, 6 | `12.HieuNang` |
 
 Quản lý hàng đợi lô của từng mặt hàng: mảng động tự cài, giữ thứ tự theo mã, tìm bằng tìm kiếm nhị phân (`11.DanhSachHangDoi`).
 
@@ -32,6 +35,9 @@ Quản lý hàng đợi lô của từng mặt hàng: mảng động tự cài, 
 | Sắp xếp | Top 10 mặt hàng giá trị tồn cao nhất (sắp xếp chọn k vòng) | 6 → 7 |
 | Lịch sử | Lọc theo mã hàng / loại phiếu | 7 → 3 |
 | Điều chuyển | Bảng khoảng cách từ 1 kho + gợi ý kho gần nhất còn chỗ | 8 → 5, 8 → 4 |
+| Kiểm kê | Biên bản thiếu/thừa + giá trị lệch; thiếu thì trừ lô cũ nhất | 9 |
+| Phân loại ABC | % số mặt hàng và % giá trị của từng nhóm | 10 |
+| Yêu cầu xuất | Đơn chờ hàng, nhập lô xong xử lý đúng thứ tự | 11 → 4 |
 
 ## 2. Cấu trúc thư mục
 
@@ -41,6 +47,9 @@ Quản lý hàng đợi lô của từng mặt hàng: mảng động tự cài, 
 10.TatCa.h             Gộp include các module
 11.DanhSachHangDoi.*   Mảng động sắp xếp các hàng đợi lô
 12.HieuNang.*          Đo và so sánh hiệu năng
+13.KiemKe.*            Biên bản kiểm kê
+14.PhanLoaiABC.*       Phân loại ABC (merge sort)
+15.HangDoiYeuCau.*     Hàng đợi yêu cầu xuất (mảng vòng)
 Database.*             Đọc/ghi SQLite
 main.cpp               Menu dòng lệnh
 sqlite3.c, sqlite3.h   Thư viện SQLite (chỉ để lưu file)
@@ -74,7 +83,7 @@ Khi chạy, chương trình hỏi chọn bộ dữ liệu:
 
 ## 4. Đo hiệu năng
 
-Menu **9** sinh ngẫu nhiên 1.000 / 10.000 / 100.000 mặt hàng và so sánh thời gian:
+Menu **12** sinh ngẫu nhiên 1.000 / 10.000 / 100.000 mặt hàng và so sánh thời gian:
 
 - Tìm theo mã: cây AVL và tìm tuần tự
 - Sắp xếp theo mã: quick sort và sắp xếp chèn
@@ -90,6 +99,8 @@ g++ -std=c++17 -I. tests/test_BoSung.cpp 2.QuanLyMatHang.cpp 3.XuatKhoFIFO.cpp 4
 
 g++ -std=c++17 -I. tests/test_QuanLyMatHang_DieuChuyen.cpp 2.QuanLyMatHang.cpp 9.DieuChuyen.cpp -o test_2_9
 ./test_2_9
+g++ -std=c++17 tests/test_3ChucNangMoi.cpp 13.KiemKe.cpp 14.PhanLoaiABC.cpp 15.HangDoiYeuCau.cpp -o test_3
+./test_3
 ```
 
 ## 6. Ghi chú sử dụng
