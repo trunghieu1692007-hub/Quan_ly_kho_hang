@@ -161,3 +161,46 @@ void giaiPhongDoThi(DoThiKho& g) {
     }
     g.soKho = 0;
 }
+
+// ============================================================
+// ----- Nang cap: bang khoang cach va goi y kho gan nhat -----
+// ============================================================
+
+// Muc dich: voi moi kho dich, goi lai timDuongNganNhat va in khoang cach + duong di.
+// Vao: g, nguon. Ra: khong.
+void inBangKhoangCach(const DoThiKho& g, const string& nguon) {
+    if (chiSoKho(g, nguon) == -1) { cout << "Kho nguon khong ton tai.\n"; return; }
+    cout << "Khoang cach ngan nhat tu " << nguon << ":\n";
+    for (int i = 0; i < g.soKho; i++) {
+        const string& dich = g.dsKho[i].maKho;
+        if (dich == nguon) continue;
+        string duong[MAX_KHO];
+        int soDinh;
+        double km;
+        cout << "  -> " << left << setw(6) << dich;
+        if (!timDuongNganNhat(g, nguon, dich, duong, soDinh, km)) {
+            cout << "khong co duong\n";
+            continue;
+        }
+        cout << right << setw(8) << km << " km   ";
+        for (int j = 0; j < soDinh; j++) cout << duong[j] << (j + 1 < soDinh ? " - " : "\n");
+    }
+}
+
+// Muc dich: tim kho gan nhat (theo duong di ngan nhat) trong cac kho co duocChon[i] = true.
+// Vao: g, nguon, duocChon. Ra: chi so kho, -1 neu khong co; khoangCach qua tham so.
+int timKhoGanNhat(const DoThiKho& g, const string& nguon, const bool duocChon[], double& khoangCach) {
+    int tot = -1;
+    khoangCach = 0;
+    for (int i = 0; i < g.soKho; i++) {
+        if (!duocChon[i] || g.dsKho[i].maKho == nguon) continue;
+        string duong[MAX_KHO];
+        int soDinh;
+        double km;
+        if (timDuongNganNhat(g, nguon, g.dsKho[i].maKho, duong, soDinh, km) && (tot == -1 || km < khoangCach)) {
+            tot = i;
+            khoangCach = km;
+        }
+    }
+    return tot;
+}

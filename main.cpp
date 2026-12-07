@@ -187,7 +187,7 @@ void menuMatHang() {
     do {
         cout << "\n===== QUAN LY MAT HANG (CAY AVL) =====\n"
              << "1. Them mat hang\n2. Sua mat hang\n3. Xoa mat hang\n"
-             << "4. Tim mat hang theo ma\n5. Hien thi danh sach\n0. Quay lai\n";
+             << "4. Tim mat hang theo ma\n5. Hien thi danh sach\n6. Ve cay AVL\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
         switch (chon) {
             case 1: themMatHangMenu(); break;
@@ -200,6 +200,7 @@ void menuMatHang() {
                 break;
             }
             case 5: inMatHang(cay); cout << "Chieu cao cay AVL: " << chieuCaoCay(cay) << "\n"; break;
+            case 6: inHinhCay(cay); break;
             case 0: break;
             default: cout << "Lua chon khong hop le!\n";
         }
@@ -527,7 +528,16 @@ void dieuChuyenPalletMenu() {
     int ikNguon = timKhoPallet(maPallet, d, k, t);
     if (ikNguon == -1) { cout << "Khong tim thay pallet!\n"; return; }
     cout << "Pallet dang o kho " << dsKho[ikNguon].maKho << ".\n";
-    int ikDich = timKho(nhapChuoi("Ma kho dich: "));
+    // Goi y: kho gan nhat (Dijkstra) con cho trong
+    bool conCho[MAX_KHO];
+    for (int i = 0; i < soKhoThucTe; i++) { int dd, kk; conCho[i] = timCotConCho(i, dd, kk); }
+    double kmGoiY;
+    int goiY = timKhoGanNhat(doThi, dsKho[ikNguon].maKho, conCho, kmGoiY);
+    if (goiY != -1) cout << "Goi y: kho gan nhat con cho la " << dsKho[goiY].maKho
+                         << " (" << kmGoiY << " km). Nhap 0 de chon kho nay.\n";
+    string maDich = nhapChuoi("Ma kho dich: ");
+    if (maDich == "0" && goiY != -1) maDich = dsKho[goiY].maKho;
+    int ikDich = timKho(maDich);
     if (ikDich == -1) { cout << "Kho dich khong ton tai!\n"; return; }
     if (ikDich == ikNguon) { cout << "Kho dich trung kho nguon!\n"; return; }
 
@@ -570,7 +580,8 @@ void menuDieuChuyen() {
     do {
         cout << "\n===== DIEU CHUYEN GIUA CAC KHO (DO THI + DIJKSTRA) =====\n"
              << "1. Them/cap nhat tuyen van chuyen\n2. Xem do thi kho\n"
-             << "3. Tim duong di ngan nhat\n4. Dieu chuyen pallet sang kho khac\n0. Quay lai\n";
+             << "3. Tim duong di ngan nhat\n4. Dieu chuyen pallet sang kho khac\n"
+             << "5. Bang khoang cach tu mot kho\n0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
         if (chon == 1) {
             string nguon = nhapChuoi("Ma kho nguon: ");
@@ -597,6 +608,7 @@ void menuDieuChuyen() {
                 cout << "Tong khoang cach: " << tong << " km\n";
             } else cout << "Khong ton tai duong di hoac ma kho khong hop le.\n";
         } else if (chon == 4) dieuChuyenPalletMenu();
+        else if (chon == 5) inBangKhoangCach(doThi, nhapChuoi("Ma kho nguon: "));
         else if (chon != 0) cout << "Lua chon khong hop le!\n";
         if (chon == 1 || chon == 4) dongBoDatabase();
     } while (chon != 0);

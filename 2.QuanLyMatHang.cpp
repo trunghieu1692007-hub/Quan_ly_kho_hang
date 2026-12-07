@@ -274,3 +274,27 @@ void giaiPhongCay(CayMatHang& cay) {
     cay.goc = nullptr;
     cay.soPhanTu = 0;
 }
+
+// ============================================================
+// ----- Nang cap: in cay dang hinh cay -----
+// ============================================================
+
+// Ham noi bo: duyet phai - goc - trai, moi muc lui vao 8 khoang trang.
+// Chi in den tang thu (soTangToiDa - 1) de cay lon khong qua dai.
+static void inNhanh(const NodeMatHang* goc, int muc, int soTangToiDa) {
+    if (goc == nullptr || muc >= soTangToiDa) return;
+    inNhanh(goc->phai, muc + 1, soTangToiDa);
+    cout << string(muc * 8, ' ') << goc->data.maHang << "(h" << goc->chieuCao << ")\n";
+    inNhanh(goc->trai, muc + 1, soTangToiDa);
+}
+
+// Muc dich: in cay AVL dang hinh cay, kem chieu cao tung node (h).
+// Dung de minh hoa cay luon can bang sau khi them/xoa. Cay lon (> 40 node) chi in 4 tang tren.
+void inHinhCay(const CayMatHang& cay) {
+    if (cay.goc == nullptr) { cout << "Cay rong.\n"; return; }
+    cout << "(Xoay dau sang trai de xem: goc o cot dau, con phai o tren, con trai o duoi)\n\n";
+    int soTang = (cay.soPhanTu <= 40) ? 100 : 4;
+    inNhanh(cay.goc, 0, soTang);
+    if (cay.soPhanTu > 40) cout << "\n... (chi in 4 tang tren)\n";
+    cout << "\nSo node: " << cay.soPhanTu << ", chieu cao cay: " << chieuCaoCay(cay) << "\n";
+}
