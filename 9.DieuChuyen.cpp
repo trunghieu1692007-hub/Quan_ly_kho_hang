@@ -1,19 +1,19 @@
 // 9.DieuChuyen.cpp - Chuc nang 8: Dieu chuyen giua nhieu kho (do thi + duong di ngan nhat)
 // Do thi vo huong (sach muc 7.1), bieu dien bang danh sach ke (muc 7.2.2).
-// Duong di ngan nhat: Dijkstra (muc 7.6.1), cai dat bang mang, O(V^2) (muc 7.6.2).
+// Duong di ngan nhat: Dijkstra (muc 7.6.1), cai dat bang mang (muc 7.6.2).
 #include "9.DieuChuyen.h"
 #include <iomanip>
 
 const double VO_CUNG = 1e18;   // khoang cach "chua toi duoc"
 
-// Muc dich: tao do thi rong. Do phuc tap: O(MAX_KHO).
+// Muc dich: tao do thi rong.
 void khoiTaoDoThi(DoThiKho& g) {
     g.soKho = 0;
     for (int i = 0; i < MAX_KHO; i++) g.ke[i] = nullptr;
 }
 
 // Muc dich: tim chi so dinh cua kho theo ma (tim tuan tu, muc 6.1.1).
-// Vao: g, maKho. Ra: chi so, -1 neu khong co. Do phuc tap: O(V).
+// Vao: g, maKho. Ra: chi so, -1 neu khong co.
 int chiSoKho(const DoThiKho& g, const string& maKho) {
     for (int i = 0; i < g.soKho; i++)
         if (g.dsKho[i].maKho == maKho) return i;
@@ -21,7 +21,7 @@ int chiSoKho(const DoThiKho& g, const string& maKho) {
 }
 
 // Muc dich: them mot kho (dinh) vao do thi.
-// Ra: false neu day hoac trung ma. Do phuc tap: O(V).
+// Ra: false neu day hoac trung ma.
 bool themKhoVaoDoThi(DoThiKho& g, const Kho& kho) {
     if (g.soKho >= MAX_KHO) return false;
     if (chiSoKho(g, kho.maKho) != -1) return false;
@@ -31,7 +31,7 @@ bool themKhoVaoDoThi(DoThiKho& g, const Kho& kho) {
     return true;
 }
 
-// Ham noi bo: them canh u -> v vao dau danh sach ke cua u. O(1).
+// Ham noi bo: them canh u -> v vao dau danh sach ke cua u.
 static void themCanhMotChieu(DoThiKho& g, int u, int v, double trongSo) {
     CanhKe* moi = new CanhKe;
     moi->dich = v;
@@ -40,7 +40,7 @@ static void themCanhMotChieu(DoThiKho& g, int u, int v, double trongSo) {
     g.ke[u] = moi;
 }
 
-// Ham noi bo: tim canh u -> v, nullptr neu chua co. O(bac cua u).
+// Ham noi bo: tim canh u -> v, nullptr neu chua co.
 static CanhKe* timCanh(const DoThiKho& g, int u, int v) {
     for (CanhKe* c = g.ke[u]; c != nullptr; c = c->next)
         if (c->dich == v) return c;
@@ -50,7 +50,6 @@ static CanhKe* timCanh(const DoThiKho& g, int u, int v) {
 // Muc dich: them tuyen van chuyen hai chieu giua hai kho.
 // Neu tuyen da co thi cap nhat khoang cach moi (khong tao canh trung).
 // Ra: false neu kho khong ton tai, trung nhau, hoac khoang cach <= 0.
-// Do phuc tap: O(V + bac).
 bool themTuyen(DoThiKho& g, const string& nguon, const string& dich, double khoangCach) {
     int u = chiSoKho(g, nguon);
     int v = chiSoKho(g, dich);
@@ -75,7 +74,6 @@ bool themTuyen(DoThiKho& g, const string& nguon, const string& dich, double khoa
 //     roi "noi long" (relax) cac canh ke: neu d[u] + w < d[v] thi cap nhat d[v].
 // Vao: g, nguon, dich. Ra: true neu co duong;
 //   duongDi[] (ma kho tu nguon -> dich), soDinh, tongKhoangCach qua tham so.
-// Do phuc tap: O(V^2 + E) (chon min bang duyet mang).
 bool timDuongNganNhat(const DoThiKho& g, const string& nguon, const string& dich,
                       string duongDi[], int& soDinh, double& tongKhoangCach) {
     soDinh = 0;
@@ -131,7 +129,7 @@ bool timDuongNganNhat(const DoThiKho& g, const string& nguon, const string& dich
     return true;
 }
 
-// Muc dich: in danh sach kho va cac tuyen ke. Do phuc tap: O(V + E).
+// Muc dich: in danh sach kho va cac tuyen ke.
 void inDoThi(const DoThiKho& g) {
     if (g.soKho == 0) {
         cout << "Chua co kho nao.\n";
@@ -150,7 +148,7 @@ void inDoThi(const DoThiKho& g) {
     }
 }
 
-// Muc dich: giai phong moi canh. Do phuc tap: O(V + E).
+// Muc dich: giai phong moi canh.
 void giaiPhongDoThi(DoThiKho& g) {
     for (int i = 0; i < g.soKho; i++) {
         CanhKe* c = g.ke[i];

@@ -1,6 +1,6 @@
 // 2.QuanLyMatHang.cpp - Chuc nang 1: Quan ly mat hang bang cay AVL theo ma hang
 // Cay AVL (sach muc 6.3): cay nhi phan tim kiem tu can bang,
-// moi node co |chieu cao trai - chieu cao phai| <= 1  =>  chieu cao cay = O(log n).
+// moi node co |chieu cao trai - chieu cao phai| <= 1 nen cay luon thap.
 #include "2.QuanLyMatHang.h"
 #include <iomanip>
 #include <iostream>
@@ -10,14 +10,14 @@
 // ============================================================
 
 // Muc dich: lay chieu cao cua node.
-// Vao: n (co the nullptr). Ra: chieu cao, 0 neu n rong. Do phuc tap: O(1).
+// Vao: n (co the nullptr). Ra: chieu cao, 0 neu n rong.
 int chieuCaoNode(const NodeMatHang* n) {
     if (n == nullptr) return 0;
     return n->chieuCao;
 }
 
 // Muc dich: tinh lai chieu cao node tu hai con.
-// Vao: n. Ra: khong (sua n->chieuCao). Do phuc tap: O(1).
+// Vao: n. Ra: khong (sua n->chieuCao).
 void capNhatChieuCao(NodeMatHang* n) {
     if (n == nullptr) return;
     int caoTrai = chieuCaoNode(n->trai);
@@ -26,7 +26,7 @@ void capNhatChieuCao(NodeMatHang* n) {
 }
 
 // Muc dich: he so can bang = cao(trai) - cao(phai).
-// Vao: n. Ra: so nguyen; > 1 lech trai, < -1 lech phai. Do phuc tap: O(1).
+// Vao: n. Ra: so nguyen; > 1 lech trai, < -1 lech phai.
 int heSoCanBang(const NodeMatHang* n) {
     if (n == nullptr) return 0;
     return chieuCaoNode(n->trai) - chieuCaoNode(n->phai);
@@ -35,7 +35,7 @@ int heSoCanBang(const NodeMatHang* n) {
 // Muc dich: xoay phai quanh y (sua truong hop lech trai-trai).
 //   Truoc: y(x(A, B), C)   ==>   Sau: x(A, y(B, C))
 //   (B la cay con phai cua x, chuyen sang lam con trai cua y)
-// Vao: y (co con trai). Ra: goc moi x. Do phuc tap: O(1).
+// Vao: y (co con trai). Ra: goc moi x.
 NodeMatHang* xoayPhai(NodeMatHang* y) {
     NodeMatHang* x = y->trai;
     NodeMatHang* B = x->phai;
@@ -47,7 +47,7 @@ NodeMatHang* xoayPhai(NodeMatHang* y) {
 }
 
 // Muc dich: xoay trai quanh x (sua truong hop lech phai-phai). Doi xung voi xoayPhai.
-// Vao: x (co con phai). Ra: goc moi y. Do phuc tap: O(1).
+// Vao: x (co con phai). Ra: goc moi y.
 NodeMatHang* xoayTrai(NodeMatHang* x) {
     NodeMatHang* y = x->phai;
     NodeMatHang* B = y->trai;
@@ -64,7 +64,7 @@ NodeMatHang* xoayTrai(NodeMatHang* x) {
 //   LR: lech trai, con trai lech phai       -> xoay trai con trai, roi xoay phai
 //   RR: lech phai, con phai lech phai/bang  -> xoay trai
 //   RL: lech phai, con phai lech trai       -> xoay phai con phai, roi xoay trai
-// Vao: n. Ra: goc moi cua cay con. Do phuc tap: O(1).
+// Vao: n. Ra: goc moi cua cay con.
 NodeMatHang* canBangNode(NodeMatHang* n) {
     if (n == nullptr) return nullptr;
     capNhatChieuCao(n);
@@ -89,7 +89,7 @@ NodeMatHang* canBangNode(NodeMatHang* n) {
 
 // Muc dich: chen mat hang vao cay con goc, giu tinh chat AVL.
 // Vao: goc, mh; themDuoc (ra) = false neu trung ma.
-// Ra: goc moi cua cay con. Do phuc tap: O(log n).
+// Ra: goc moi cua cay con.
 NodeMatHang* themNode(NodeMatHang* goc, const MatHang& mh, bool& themDuoc) {
     if (goc == nullptr) {                           // vi tri trong -> tao node moi
         NodeMatHang* moi = new NodeMatHang;
@@ -112,7 +112,7 @@ NodeMatHang* themNode(NodeMatHang* goc, const MatHang& mh, bool& themDuoc) {
 }
 
 // Muc dich: tim node co ma nho nhat (trai nhat) trong cay con.
-// Vao: goc. Ra: con tro node, nullptr neu rong. Do phuc tap: O(log n).
+// Vao: goc. Ra: con tro node, nullptr neu rong.
 NodeMatHang* timNodeNhoNhat(NodeMatHang* goc) {
     if (goc == nullptr) return nullptr;
     while (goc->trai != nullptr) goc = goc->trai;
@@ -121,7 +121,7 @@ NodeMatHang* timNodeNhoNhat(NodeMatHang* goc) {
 
 // Muc dich: xoa node co maHang khoi cay con, giu tinh chat AVL.
 // 3 truong hop: node la, node 1 con, node 2 con (thay bang node nho nhat ben phai).
-// Vao: goc, maHang; xoaDuoc (ra). Ra: goc moi. Do phuc tap: O(log n).
+// Vao: goc, maHang; xoaDuoc (ra). Ra: goc moi.
 NodeMatHang* xoaNode(NodeMatHang* goc, const string& maHang, bool& xoaDuoc) {
     if (goc == nullptr) {                           // khong tim thay
         xoaDuoc = false;
@@ -149,7 +149,7 @@ NodeMatHang* xoaNode(NodeMatHang* goc, const string& maHang, bool& xoaDuoc) {
 }
 
 // Muc dich: tim node theo ma (tim kiem tren BST).
-// Vao: goc, maHang. Ra: node hoac nullptr. Do phuc tap: O(log n).
+// Vao: goc, maHang. Ra: node hoac nullptr.
 NodeMatHang* timNode(NodeMatHang* goc, const string& maHang) {
     while (goc != nullptr) {
         if (maHang == goc->data.maHang) return goc;
@@ -160,7 +160,7 @@ NodeMatHang* timNode(NodeMatHang* goc, const string& maHang) {
 }
 
 // Muc dich: duyet giua (trai - goc - phai) -> ma hang tang dan, chep vao mang ds.
-// Vao: goc, ds, dem (vao/ra), toiDa. Ra: khong. Do phuc tap: O(n).
+// Vao: goc, ds, dem (vao/ra), toiDa. Ra: khong.
 void duyetGiua(const NodeMatHang* goc, MatHang ds[], int& dem, int toiDa) {
     if (goc == nullptr || dem >= toiDa) return;
     duyetGiua(goc->trai, ds, dem, toiDa);
@@ -172,7 +172,7 @@ void duyetGiua(const NodeMatHang* goc, MatHang ds[], int& dem, int toiDa) {
 }
 
 // Muc dich: giai phong toan bo cay con (duyet sau: xoa con truoc, goc sau).
-// Vao: goc. Ra: khong. Do phuc tap: O(n).
+// Vao: goc. Ra: khong.
 void giaiPhongNode(NodeMatHang* goc) {
     if (goc == nullptr) return;
     giaiPhongNode(goc->trai);
@@ -184,13 +184,13 @@ void giaiPhongNode(NodeMatHang* goc) {
 // ----- Ham chinh -----
 // ============================================================
 
-// Muc dich: tao cay rong. Do phuc tap: O(1).
+// Muc dich: tao cay rong.
 void khoiTaoCay(CayMatHang& cay) {
     cay.goc = nullptr;
     cay.soPhanTu = 0;
 }
 
-// Muc dich: them mat hang moi. Ra: false neu trung ma. Do phuc tap: O(log n).
+// Muc dich: them mat hang moi. Ra: false neu trung ma.
 bool themMatHang(CayMatHang& cay, const MatHang& mh) {
     bool themDuoc = false;
     cay.goc = themNode(cay.goc, mh, themDuoc);
@@ -199,7 +199,6 @@ bool themMatHang(CayMatHang& cay, const MatHang& mh) {
 }
 
 // Muc dich: tim mat hang theo ma. Ra: con tro (sua truc tiep duoc), nullptr neu khong co.
-// Do phuc tap: O(log n).
 MatHang* timMatHang(CayMatHang& cay, const string& maHang) {
     NodeMatHang* n = timNode(cay.goc, maHang);
     if (n == nullptr) return nullptr;
@@ -207,7 +206,7 @@ MatHang* timMatHang(CayMatHang& cay, const string& maHang) {
 }
 
 // Muc dich: sua thong tin mat hang (khong doi ma, nen khong lam lech cay).
-// Ra: false neu khong co ma. Do phuc tap: O(log n).
+// Ra: false neu khong co ma.
 bool suaMatHang(CayMatHang& cay, const MatHang& mh) {
     MatHang* cu = timMatHang(cay, mh.maHang);
     if (cu == nullptr) return false;
@@ -215,7 +214,7 @@ bool suaMatHang(CayMatHang& cay, const MatHang& mh) {
     return true;
 }
 
-// Muc dich: xoa mat hang theo ma. Ra: false neu khong co. Do phuc tap: O(log n).
+// Muc dich: xoa mat hang theo ma. Ra: false neu khong co.
 bool xoaMatHang(CayMatHang& cay, const string& maHang) {
     bool xoaDuoc = false;
     cay.goc = xoaNode(cay.goc, maHang, xoaDuoc);
@@ -224,7 +223,7 @@ bool xoaMatHang(CayMatHang& cay, const string& maHang) {
 }
 
 // Muc dich: chep tat ca mat hang ra mang, da sap tang dan theo ma.
-// Ra: so phan tu chep duoc. Do phuc tap: O(n).
+// Ra: so phan tu chep duoc.
 int layTatCaMatHang(const CayMatHang& cay, MatHang ds[], int toiDa) {
     int dem = 0;
     duyetGiua(cay.goc, ds, dem, toiDa);
@@ -250,7 +249,7 @@ static void inDuyetGiua(const NodeMatHang* goc) {
     inDuyetGiua(goc->phai);
 }
 
-// Muc dich: in danh sach mat hang theo thu tu ma. Do phuc tap: O(n).
+// Muc dich: in danh sach mat hang theo thu tu ma.
 void inMatHang(const CayMatHang& cay) {
     if (cay.goc == nullptr) {
         cout << "Kho chua co mat hang nao.\n";
@@ -264,12 +263,12 @@ void inMatHang(const CayMatHang& cay) {
     cout << "Tong: " << cay.soPhanTu << " mat hang.\n";
 }
 
-// Muc dich: chieu cao cay (de kiem tra can bang). Do phuc tap: O(1).
+// Muc dich: chieu cao cay (de kiem tra can bang).
 int chieuCaoCay(const CayMatHang& cay) {
     return chieuCaoNode(cay.goc);
 }
 
-// Muc dich: giai phong toan bo cay. Do phuc tap: O(n).
+// Muc dich: giai phong toan bo cay.
 void giaiPhongCay(CayMatHang& cay) {
     giaiPhongNode(cay.goc);
     cay.goc = nullptr;

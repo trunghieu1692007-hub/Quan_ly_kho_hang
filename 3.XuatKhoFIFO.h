@@ -26,3 +26,12 @@ int xuatKhoFIFO(HangDoiLo& q, int soLuongCanXuat);
 int tongTonHangDoi(const HangDoiLo& q);
 void inHangDoi(const HangDoiLo& q);
 void giaiPhongHangDoi(HangDoiLo& q);
+
+// ----- Bo sung cho hoan tac phieu -----
+// Tra lai so luong cua mot lo ve DAU hang doi (lo nay da bi xuat truoc do).
+// Neu lo dau hang trung maLo thi cong them so luong, nguoc lai chen node moi vao dau.
+void traLoVeDauHangDoi(HangDoiLo& q, const LoHang& lo);
+// Tim va go lo co maLo khoi hang doi (o bat ky vi tri nao). false neu khong co.
+bool goLoTheoMa(HangDoiLo& q, const string& maLo, LoHang& lo);
+// Tim lo theo ma, nullptr neu khong co.
+LoHang* timLoTheoMa(HangDoiLo& q, const string& maLo);

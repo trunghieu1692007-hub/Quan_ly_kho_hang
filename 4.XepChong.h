@@ -17,7 +17,7 @@ struct ChongPallet {
 void khoiTaoChong(ChongPallet& st, int soTangToiDa);
 bool chongRong(const ChongPallet& st);
 bool chongDay(const ChongPallet& st);
-bool xepLenChong(ChongPallet& st, const Pallet& p);   // push, tu gan tang = soPallet + 1
+bool xepLenChong(ChongPallet& st, const Pallet& p);   // push, tu gan tang = soPallet (tinh tu 0, khop SoDoKho)
 bool layRaKhoiChong(ChongPallet& st, Pallet& p);      // pop, tra pallet tren dinh qua tham so
 Pallet* xemDinhChong(ChongPallet& st);                // peek
 void inChong(const ChongPallet& st);

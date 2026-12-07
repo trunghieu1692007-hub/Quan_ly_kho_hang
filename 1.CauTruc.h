@@ -62,4 +62,9 @@ struct PhieuNhapXuat{
     ngay ngayLap;
     int soLuong;
     bool daHoanTac;
+    // Bo sung de hoan tac chinh xac:
+    string maHang;      // mat hang cua phieu (NHAP, XUAT)
+    string maPallet;    // pallet duoc dieu chuyen (DIEU_CHUYEN)
+    ngay ngayNhapLo;    // thong tin lo da xuat, de tra lai hang doi khi hoan tac XUAT
+    ngay hanLo;
 };

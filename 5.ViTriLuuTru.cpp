@@ -1,6 +1,9 @@
+// 5.ViTriLuuTru.cpp - Chuc nang 4: Vi tri luu tru (day, ke, tang) bang mang 3 chieu (sach muc 3.2)
+// Vi sao chon mang 3 chieu: kho co cau truc luoi co dinh day x ke x tang,
+// nen truy cap thang mot o bang chi so [day][ke][tang].
 #include "5.ViTriLuuTru.h"
 #include <iostream>
-// 1. Khoi tao so do kho
+// Muc dich: tao so do rong tu thong tin kho.
 void khoiTaoSoDo(SoDoKho& sd, const Kho& kho) {
     sd.maKho = kho.maKho;
 
@@ -28,7 +31,7 @@ void khoiTaoSoDo(SoDoKho& sd, const Kho& kho) {
     }
 }
 
-// 2. Kiem tra vi tri co hop le khong
+// Muc dich: kiem tra chi so o nam trong kho.
 bool oHopLe(const SoDoKho& sd, int day, int ke, int tang) {
     return day >= 0 && day < sd.soDay &&
            ke >= 0 && ke < sd.soKe &&
@@ -38,7 +41,7 @@ bool oHopLe(const SoDoKho& sd, int day, int ke, int tang) {
            tang < MAX_TANG;
 }
 
-// 3. Kiem tra o co trong khong
+// Muc dich: kiem tra o con trong.
 bool oTrong(const SoDoKho& sd, int day, int ke, int tang) {
     if (!oHopLe(sd, day, ke, tang)) {
         return false;
@@ -47,7 +50,7 @@ bool oTrong(const SoDoKho& sd, int day, int ke, int tang) {
     return sd.o[day][ke][tang].empty();
 }
 
-// 4. Tim o trong dau tien
+// Muc dich: tim o trong dau tien (duyet tuan tu). Ra: vi tri qua tham so.
 bool timOTrong(const SoDoKho& sd, int& day, int& ke, int& tang) {
     day = -1;
     ke = -1;
@@ -69,7 +72,7 @@ bool timOTrong(const SoDoKho& sd, int& day, int& ke, int& tang) {
     return false;
 }
 
-// 5. Dat pallet vao mot o
+// Muc dich: dat ma pallet vao o. Ra: false neu o sai, da co hang, hoac pallet da o cho khac.
 bool datPallet(SoDoKho& sd, int day, int ke, int tang,
                const string& maPallet) {
 
@@ -101,7 +104,7 @@ bool datPallet(SoDoKho& sd, int day, int ke, int tang,
     return true;
 }
 
-// 6. Giai phong o kho
+// Muc dich: lam trong mot o.
 bool giaiPhongO(SoDoKho& sd, int day, int ke, int tang) {
     if (!oHopLe(sd, day, ke, tang)) {
         return false;
@@ -115,7 +118,7 @@ bool giaiPhongO(SoDoKho& sd, int day, int ke, int tang) {
     return true;
 }
 
-// 7. Tim vi tri cua pallet
+// Muc dich: tim o chua pallet (tim tuan tu, muc 6.1.1).
 bool timViTriPallet(const SoDoKho& sd, const string& maPallet,
                     int& day, int& ke, int& tang) {
     day = -1;
@@ -142,7 +145,7 @@ bool timViTriPallet(const SoDoKho& sd, const string& maPallet,
     return false;
 }
 
-// 8. Dem so o trong
+// Muc dich: dem o trong.
 int demOTrong(const SoDoKho& sd) {
     int dem = 0;
 
@@ -159,7 +162,7 @@ int demOTrong(const SoDoKho& sd) {
     return dem;
 }
 
-// 9. Dem so o da su dung
+// Muc dich: dem o da dung.
 int demODaDung(const SoDoKho& sd) {
     int dem = 0;
 
@@ -176,7 +179,7 @@ int demODaDung(const SoDoKho& sd) {
     return dem;
 }
 
-// 10. In so do kho
+// Muc dich: in so do tung day, ke, tang.
 void inSoDo(const SoDoKho& sd) {
     cout << "\n========== SO DO KHO ==========\n";
     cout << "Ma kho: " << sd.maKho << "\n";

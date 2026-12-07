@@ -5,3 +5,7 @@
 *.bin
 QuanLyKho.db
 QuanLyKho_Backup.db
+main
+sqlite3.o
+test_*
+!tests/test_*.cpp

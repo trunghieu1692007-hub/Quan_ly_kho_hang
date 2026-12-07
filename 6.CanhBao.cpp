@@ -1,3 +1,6 @@
+// 6.CanhBao.cpp - Chuc nang 5: Canh bao sap het han, ton kho thap
+// Khong luu bang canh bao rieng: khi can thi duyet hang doi lo (muc 3.5) va duyet giua cay AVL (muc 4, 6.3),
+// nen ket qua luon dung voi du lieu hien tai.
 #include "6.CanhBao.h"
 #include <iostream>
 #include <iomanip>
@@ -5,6 +8,7 @@
 
 using namespace std;
 
+// Muc dich: doi ngay thanh so ngay ke tu moc co dinh (cong thuc lich Gregory), de tru hai ngay.
 static long long doiNgayThanhSo(const ngay& d) {
     int y = d.year;
     int m = d.month;
@@ -15,10 +19,12 @@ static long long doiNgayThanhSo(const ngay& d) {
     return 365LL * y + y / 4 - y / 100 + y / 400 + (153 * (m + 1)) / 5 + d.date;
 }
 
+// Muc dich: so ngay tu homNay den han (am neu qua han).
 int soNgayDenHan(const ngay& homNay, const ngay& han) {
     return (int)(doiNgayThanhSo(han) - doiNgayThanhSo(homNay));
 }
 
+// Muc dich: lo con han nhung con <= soNgayCanhBao ngay.
 bool sapHetHan(const LoHang& lo, const ngay& homNay, int soNgayCanhBao) {
     if (lo.hanSuDung.year == 0 || soNgayCanhBao < 0) {
         return false;
@@ -27,6 +33,7 @@ bool sapHetHan(const LoHang& lo, const ngay& homNay, int soNgayCanhBao) {
     return (conLai >= 0 && conLai <= soNgayCanhBao);
 }
 
+// Muc dich: lo da qua han.
 bool daHetHan(const LoHang& lo, const ngay& homNay) {
     if (lo.hanSuDung.year == 0) {
         return false;
@@ -34,57 +41,46 @@ bool daHetHan(const LoHang& lo, const ngay& homNay) {
     return soNgayDenHan(homNay, lo.hanSuDung) < 0;
 }
 
+// Muc dich: ton < muc toi thieu.
 bool tonThap(const MatHang& mh) {
     return mh.soLuongTon < mh.mucTonToiThieu;
 }
 
-void quetCanhBaoHetHan(const HangDoiLo& q, const ngay& homNay, int soNgayCanhBao) {
-    cout << "\n================ CANH BAO LO HANG SAP / DA HET HAN ================\n";
-    cout << left 
-         << setw(12) << "Ma Lo"
-         << setw(12) << "Ma Hang"
-         << setw(10) << "So Luong"
-         << setw(15) << "Han Dung"
-         << setw(25) << "Trang Thai" << "\n";
-    cout << "-------------------------------------------------------------------------\n";
-
-    bool coDuLieu = false;
-    NodeLo* p = q.front;
-
-    while (p != nullptr) {
+// Muc dich: in cac lo SAP het han hoac DA het han cua mot hang doi (bo qua lo an toan).
+// Vao: q, homNay, soNgayCanhBao. Ra: so lo duoc canh bao.
+int quetCanhBaoHetHan(const HangDoiLo& q, const ngay& homNay, int soNgayCanhBao) {
+    int dem = 0;
+    for (NodeLo* p = q.front; p != nullptr; p = p->next) {
         const LoHang& lo = p->data;
-        if (lo.hanSuDung.year == 0) {
-            p = p->next;
-            continue;
-        }
-
-        coDuLieu = true;
+        bool het = daHetHan(lo, homNay);
+        bool sap = sapHetHan(lo, homNay, soNgayCanhBao);
+        if (!het && !sap) continue;             // lo an toan hoac khong co HSD: bo qua
+        dem++;
         string strHan = to_string(lo.hanSuDung.date) + "/" + to_string(lo.hanSuDung.month) + "/" + to_string(lo.hanSuDung.year);
-        int conLai = soNgayDenHan(homNay, lo.hanSuDung);
-
-        cout << left 
+        cout << left
              << setw(12) << lo.maLo
              << setw(12) << lo.maHang
              << setw(10) << lo.soLuong
              << setw(15) << strHan;
-
-        if (daHetHan(lo, homNay)) {
-            cout << setw(25) << "[!] DA HET HAN" << "\n";
-        } else if (sapHetHan(lo, homNay, soNgayCanhBao)) {
-            cout << setw(25) << ("Sap het (con " + to_string(conLai) + " ngay)") << "\n";
-        } else {
-            cout << setw(25) << ("An toan (con " + to_string(conLai) + " ngay)") << "\n";
-        }
-
-        p = p->next;
+        if (het) cout << "[!] DA HET HAN\n";
+        else cout << "Sap het (con " << soNgayDenHan(homNay, lo.hanSuDung) << " ngay)\n";
     }
-
-    if (!coDuLieu) {
-        cout << ">> Khong co lo hang nao co han su dung.\n";
-    }
-    cout << "=========================================================================\n";
+    return dem;
 }
 
+// Muc dich: in tieu de bang canh bao het han (goi 1 lan truoc khi quet cac hang doi).
+void inTieuDeCanhBaoHetHan() {
+    cout << "\n================ CANH BAO LO HANG SAP / DA HET HAN ================\n";
+    cout << left
+         << setw(12) << "Ma Lo"
+         << setw(12) << "Ma Hang"
+         << setw(10) << "So Luong"
+         << setw(15) << "Han Dung"
+         << "Trang Thai\n";
+    cout << "-------------------------------------------------------------------------\n";
+}
+
+// Muc dich: duyet giua cay AVL, in mat hang ton thap.
 static void duyetCayCanhBaoTon(const NodeMatHang* goc, bool& coCanhBao) {
     if (goc == nullptr) return;
 
@@ -104,6 +100,7 @@ static void duyetCayCanhBaoTon(const NodeMatHang* goc, bool& coCanhBao) {
     duyetCayCanhBaoTon(goc->phai, coCanhBao);
 }
 
+// Muc dich: in bang mat hang ton thap.
 void quetCanhBaoTonThap(const CayMatHang& cay) {
     cout << "\n================ CANH BAO MAT HANG TON KHO THAP ================\n";
     cout << left 
