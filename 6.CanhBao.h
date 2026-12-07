@@ -9,5 +9,7 @@ bool sapHetHan(const LoHang& lo, const ngay& homNay, int soNgayCanhBao);  // fal
 bool daHetHan(const LoHang& lo, const ngay& homNay);
 bool tonThap(const MatHang& mh);                                          // soLuongTon < mucTonToiThieu
 
-void quetCanhBaoHetHan(const HangDoiLo& q, const ngay& homNay, int soNgayCanhBao);
+// In cac lo sap/da het han cua mot hang doi (khong in lo an toan); tra ve so lo duoc canh bao
+int quetCanhBaoHetHan(const HangDoiLo& q, const ngay& homNay, int soNgayCanhBao);
+void inTieuDeCanhBaoHetHan();
 void quetCanhBaoTonThap(const CayMatHang& cay);

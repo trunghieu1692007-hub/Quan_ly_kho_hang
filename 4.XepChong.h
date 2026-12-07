@@ -17,8 +17,14 @@ struct ChongPallet {
 void khoiTaoChong(ChongPallet& st, int soTangToiDa);
 bool chongRong(const ChongPallet& st);
 bool chongDay(const ChongPallet& st);
-bool xepLenChong(ChongPallet& st, const Pallet& p);   // push, tu gan tang = soPallet + 1
+bool xepLenChong(ChongPallet& st, const Pallet& p);   // push, tu gan tang = soPallet (tinh tu 0, khop SoDoKho)
 bool layRaKhoiChong(ChongPallet& st, Pallet& p);      // pop, tra pallet tren dinh qua tham so
 Pallet* xemDinhChong(ChongPallet& st);                // peek
 void inChong(const ChongPallet& st);
 void giaiPhongChong(ChongPallet& st);
+
+// ----- Nang cap -----
+const int TAI_TRONG_TOI_DA_CHONG = 2000;   // kg, gia dinh moi chong chiu toi da 2 tan
+int tongTrongLuong(const ChongPallet& st);  // tong trong luong cac pallet trong chong
+// Ve chong dung: tang tren cung o tren, kem thanh tai trong
+void veChong(const ChongPallet& st);

@@ -40,3 +40,7 @@ int layTatCaMatHang(const CayMatHang& cay, MatHang ds[], int toiDa);  // ra mang
 void inMatHang(const CayMatHang& cay);                       // in theo thu tu ma hang
 int chieuCaoCay(const CayMatHang& cay);
 void giaiPhongCay(CayMatHang& cay);
+
+// ----- Nang cap -----
+// In cay AVL dang hinh cay (xoay ngang 90 do: con phai o tren, con trai o duoi)
+void inHinhCay(const CayMatHang& cay);

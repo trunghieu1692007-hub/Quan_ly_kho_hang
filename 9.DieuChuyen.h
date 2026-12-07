@@ -28,3 +28,9 @@ bool timDuongNganNhat(const DoThiKho& g, const string& nguon, const string& dich
                       string duongDi[], int& soDinh, double& tongKhoangCach);
 void inDoThi(const DoThiKho& g);
 void giaiPhongDoThi(DoThiKho& g);
+
+// ----- Nang cap -----
+// In bang khoang cach ngan nhat tu kho nguon den moi kho khac (kem duong di)
+void inBangKhoangCach(const DoThiKho& g, const string& nguon);
+// Tim kho gan nguon nhat trong cac kho duoc phep (duocChon[i] = true). Tra ve chi so dinh, -1 neu khong co.
+int timKhoGanNhat(const DoThiKho& g, const string& nguon, const bool duocChon[], double& khoangCach);

@@ -14,3 +14,7 @@ int timNhiPhanTheoMa(const MatHang a[], int n, const string& maHang);
 int timTheoTen(const MatHang a[], int n, const string& tenHang);
 
 void inMangMatHang(const MatHang a[], int n);
+
+// ----- Nang cap -----
+// In k mat hang co gia tri ton (soLuongTon x donGia) cao nhat. Mang a bi doi thu tu.
+void inTopGiaTriTon(MatHang a[], int n, int k);

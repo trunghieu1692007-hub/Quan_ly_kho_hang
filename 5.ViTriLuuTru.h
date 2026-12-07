@@ -23,3 +23,7 @@ bool timViTriPallet(const SoDoKho& sd, const string& maPallet, int& day, int& ke
 int demOTrong(const SoDoKho& sd);
 int demODaDung(const SoDoKho& sd);
 void inSoDo(const SoDoKho& sd);
+
+// ----- Nang cap -----
+// In so do dang luoi: moi hang la mot day, moi cot la mot ke, o ghi so tang da dung; kem % lap day
+void inSoDoLuoi(const SoDoKho& sd);
