@@ -106,7 +106,7 @@ bool taiDuLieu(sqlite3* db, CayMatHang& cay,
     }
     sqlite3_finalize(st);
 
-    if (!prepare(db, "SELECT maLo,maHang,soLuong,ngayNhapNgay,ngayNhapThang,ngayNhapNam,hanNgay,hanThang,hanNam FROM LoHang ORDER BY id", st, loi)) return false;
+    if (!prepare(db, "SELECT maLo,maHang,soLuong,ngayNhapNgay,ngayNhapThang,ngayNhapNam,hanNgay,hanThang,hanNam FROM LoHang ORDER BY maHang ASC, id ASC", st, loi)) return false;
     while (sqlite3_step(st) == SQLITE_ROW) {
         LoHang l; l.maLo=colText(st,0); l.maHang=colText(st,1); l.soLuong=sqlite3_column_int(st,2);
         l.ngayNhap=readDate(st,3); l.hanSuDung=readDate(st,6);

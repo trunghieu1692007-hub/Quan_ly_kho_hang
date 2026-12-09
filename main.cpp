@@ -24,7 +24,7 @@ DanhSachLichSu lichSu;
 StackHoanTac stackHoanTac;
 
 sqlite3* database = nullptr;
-const char* TEN_DATABASE = "QuanLyKho_Lon.db";
+const char* TEN_DATABASE = "QuanLyKho_TrungBinh - Test.db";
 
 void dongBoDatabase() {
     if (!database) return;
@@ -277,8 +277,32 @@ void xuatLoHangMenu() {
         cout << "Mat hang chua co hang doi lo FIFO.\n";
         return;
     }
-    int daXuat = xuatKhoFIFO(dsHangDoi[idx].hangDoi, sl);
+    // Cho nguoi dung lua chon phuong thuc xuat
+    cout << "\n===== CHON PHUONG THUC XUAT =====\n";
+    cout << "1. Xuat theo FIFO\n";
+    cout << "2. Xuat theo FEFO\n";
+
+    int cachXuat = nhapSoNguyen("Lua chon: ");
+
+    if (cachXuat != 1 && cachXuat != 2) {
+        cout << "Lua chon khong hop le!\n";
+        return;
+    }
+
+    int daXuat = 0;
+
+    if (cachXuat == 1) {
+        daXuat = xuatKhoFIFO(dsHangDoi[idx].hangDoi, sl);
+    }
+    else {
+        daXuat = xuatKhoFEFO(dsHangDoi[idx].hangDoi, sl);
+    }
+
+    // Cap nhat tong so luong ton kho
     mh->soLuongTon -= daXuat;
+
+    cout << "Thuc te da xuat: " << daXuat << "\n";
+    
     cout << "Thuc te da xuat: " << daXuat << "\n";
     if (daXuat > 0) {
         string maPhieu = nhapChuoi("Ma phieu xuat: ");
@@ -293,9 +317,11 @@ void xuatLoHangMenu() {
 void menuNhapXuat() {
     int chon;
     do {
-        cout << "\n===== NHAP XUAT KHO (FIFO) =====\n"
-             << "1. Nhap lo hang\n2. Xuat hang theo FIFO\n"
-             << "3. Xem hang doi cua mot mat hang\n0. Quay lai\n";
+        cout << "\n===== NHAP XUAT KHO =====\n"
+             << "1. Nhap lo hang\n"
+             << "2. Xuat hang (FIFO / FEFO)\n"
+             << "3. Xem hang doi cua mot mat hang\n"
+             << "0. Quay lai\n";
         chon = nhapSoNguyen("Lua chon: ");
         switch (chon) {
             case 1: nhapLoHangMenu(); break;
@@ -629,7 +655,7 @@ int main() {
     do {
         cout << "\n================ HE THONG QUAN LY KHO HANG ================\n"
              << "1. Quan ly mat hang (cay AVL)\n"
-             << "2. Nhap / xuat kho theo FIFO\n"
+             << "2. Nhap / xuat kho theo (FIFO / FEFO)\n"
              << "3. Xep chong pallet (Stack)\n"
              << "4. Quan ly vi tri luu tru\n"
              << "5. Canh bao het han va ton kho thap\n"

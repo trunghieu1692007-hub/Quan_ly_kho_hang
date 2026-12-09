@@ -187,3 +187,97 @@ void giaiPhongHangDoi(HangDoiLo& q) {
     q.rear = nullptr;
     q.soLo = 0;
 }
+
+// 10. Xuat kho theo nguyen tac FEFO
+// Lo co han su dung som nhat se duoc uu tien xuat truoc
+
+static bool hanSuDungSomHon(const LoHang& a, const LoHang& b) {
+    bool aCoHan = (a.hanSuDung.date > 0 &&
+                   a.hanSuDung.month > 0 &&
+                   a.hanSuDung.year > 0);
+
+    bool bCoHan = (b.hanSuDung.date > 0 &&
+                   b.hanSuDung.month > 0 &&
+                   b.hanSuDung.year > 0);
+
+    // Lo co han su dung duoc uu tien hon lo khong co han
+    if (aCoHan != bCoHan)
+        return aCoHan;
+
+    // Neu ca hai deu khong co han su dung
+    // thi giu thu tu xuat hien trong hang doi
+    if (!aCoHan)
+        return false;
+
+    if (a.hanSuDung.year != b.hanSuDung.year)
+        return a.hanSuDung.year < b.hanSuDung.year;
+
+    if (a.hanSuDung.month != b.hanSuDung.month)
+        return a.hanSuDung.month < b.hanSuDung.month;
+
+    return a.hanSuDung.date < b.hanSuDung.date;
+}
+
+int xuatKhoFEFO(HangDoiLo& q, int soLuongCanXuat) {
+    if (soLuongCanXuat <= 0)
+        return 0;
+
+    int soLuongDaXuat = 0;
+
+    while (soLuongDaXuat < soLuongCanXuat && !hangDoiRong(q)) {
+        NodeLo* truoc = nullptr;
+        NodeLo* hienTai = q.front;
+
+        NodeLo* loDuocChon = nullptr;
+        NodeLo* truocLoDuocChon = nullptr;
+
+        // Tim lo co han su dung som nhat
+        while (hienTai != nullptr) {
+            if (hienTai->data.soLuong > 0) {
+                if (loDuocChon == nullptr ||
+                    hanSuDungSomHon(hienTai->data, loDuocChon->data)) {
+
+                    loDuocChon = hienTai;
+                    truocLoDuocChon = truoc;
+                }
+            }
+
+            truoc = hienTai;
+            hienTai = hienTai->next;
+        }
+
+        // Khong con lo nao co so luong hop le
+        if (loDuocChon == nullptr)
+            break;
+
+        int soLuongConCanXuat = soLuongCanXuat - soLuongDaXuat;
+
+        // Xuat het lo duoc chon
+        if (loDuocChon->data.soLuong <= soLuongConCanXuat) {
+            soLuongDaXuat += loDuocChon->data.soLuong;
+
+            // Xoa nut duoc chon khoi hang doi
+            if (truocLoDuocChon == nullptr) {
+                q.front = loDuocChon->next;
+            }
+            else {
+                truocLoDuocChon->next = loDuocChon->next;
+            }
+
+            // Cap nhat rear neu xoa nut cuoi
+            if (q.rear == loDuocChon) {
+                q.rear = truocLoDuocChon;
+            }
+
+            delete loDuocChon;
+            q.soLo--;
+        }
+        // Chi xuat mot phan lo
+        else {
+            loDuocChon->data.soLuong -= soLuongConCanXuat;
+            soLuongDaXuat += soLuongConCanXuat;
+        }
+    }
+
+    return soLuongDaXuat;
+}
