@@ -92,7 +92,7 @@ bool taoBang(sqlite3* db, string& loi) {
 
 bool taiDuLieu(sqlite3* db, CayMatHang& cay,
                vector<QuanLyLo>& dsHangDoi,
-               Kho dsKho[], SoDoKho dsSoDo[], ChongPallet dsChong[], int& soKhoThucTe,
+               Kho dsKho[], SoDoKho dsSoDo[], HeThongChong dsChong[], int& soKhoThucTe,
                DoThiKho& doThi, DanhSachLichSu& lichSu, StackHoanTac& stackHoanTac,
                string& loi) {
     sqlite3_stmt* st = nullptr;
@@ -106,7 +106,7 @@ bool taiDuLieu(sqlite3* db, CayMatHang& cay,
     }
     sqlite3_finalize(st);
 
-    if (!prepare(db, "SELECT maLo,maHang,soLuong,ngayNhapNgay,ngayNhapThang,ngayNhapNam,hanNgay,hanThang,hanNam FROM LoHang ORDER BY id", st, loi)) return false;
+    if (!prepare(db, "SELECT maLo,maHang,soLuong,ngayNhapNgay,ngayNhapThang,ngayNhapNam,hanNgay,hanThang,hanNam FROM LoHang ORDER BY maHang ASC, id ASC", st, loi)) return false;
     while (sqlite3_step(st) == SQLITE_ROW) {
         LoHang l; l.maLo=colText(st,0); l.maHang=colText(st,1); l.soLuong=sqlite3_column_int(st,2);
         l.ngayNhap=readDate(st,3); l.hanSuDung=readDate(st,6);
@@ -140,20 +140,20 @@ bool taiDuLieu(sqlite3* db, CayMatHang& cay,
         if(soKhoThucTe>=MAX_KHO){sqlite3_finalize(st);loi="Vuot qua MAX_KHO khi nap kho.";return false;}
         Kho k; k.maKho=colText(st,0);k.tenKho=colText(st,1);k.diaChi=colText(st,2);
         k.soDay=sqlite3_column_int(st,3);k.soKe=sqlite3_column_int(st,4);k.soTang=sqlite3_column_int(st,5);
-        int i=soKhoThucTe++; dsKho[i]=k; khoiTaoSoDo(dsSoDo[i],k); khoiTaoChong(dsChong[i],k.soTang);
+        int i=soKhoThucTe++; dsKho[i]=k; khoiTaoSoDo(dsSoDo[i],k); khoiTaoHeThongChong(dsChong[i],k.soDay,k.soKe,k.soTang);
         if(!themKhoVaoDoThi(doThi,k)){sqlite3_finalize(st);loi="Khong nap duoc kho vao do thi: "+k.maKho;return false;}
     }
     sqlite3_finalize(st);
 
-    // Thu tu tang dan la thu tu push; pallet cu nhat duoc push truoc, pallet tren cung sau.
-    if(!prepare(db,"SELECT maPallet,maLo,maKho,soLuong,trongLuong,day,ke,tang FROM Pallet ORDER BY thuTuStack ASC",st,loi)) return false;
+    // Thu tu tang dan theo tang va thuTuStack de push tu day len dinh cho tung chong [day][ke].
+    if(!prepare(db,"SELECT maPallet,maLo,maKho,soLuong,trongLuong,day,ke,tang FROM Pallet ORDER BY maKho, day, ke, tang ASC, thuTuStack ASC",st,loi)) return false;
     while(sqlite3_step(st)==SQLITE_ROW){
         Pallet p; p.maPallet=colText(st,0);p.maLo=colText(st,1);p.maKho=colText(st,2);
         p.soLuong=sqlite3_column_int(st,3);p.trongLuong=sqlite3_column_int(st,4);
         p.day=sqlite3_column_int(st,5);p.ke=sqlite3_column_int(st,6);p.tang=sqlite3_column_int(st,7);
         int ik=-1;for(int i=0;i<soKhoThucTe;i++)if(dsKho[i].maKho==p.maKho){ik=i;break;}
         if(ik<0){sqlite3_finalize(st);loi="Pallet tham chieu den kho khong ton tai: "+p.maPallet;return false;}
-        if(!xepLenChong(dsChong[ik],p) || !datPallet(dsSoDo[ik],p.day,p.ke,p.tang,p.maPallet)){
+        if(!xepVaoChong(dsChong[ik],p.day,p.ke,p) || !datPallet(dsSoDo[ik],p.day,p.ke,p.tang,p.maPallet)){
             sqlite3_finalize(st);loi="Khong the khoi phuc pallet: "+p.maPallet;return false;
         }
     }
@@ -180,7 +180,7 @@ bool taiDuLieu(sqlite3* db, CayMatHang& cay,
 
 bool luuDuLieu(sqlite3* db, const CayMatHang& cay,
                const vector<QuanLyLo>& dsHangDoi,
-               Kho dsKho[], SoDoKho dsSoDo[], ChongPallet dsChong[], int soKhoThucTe,
+               Kho dsKho[], SoDoKho dsSoDo[], HeThongChong dsChong[], int soKhoThucTe,
                const DoThiKho& doThi, const DanhSachLichSu& lichSu, string& loi) {
     (void)dsSoDo; // SoDoKho duoc khoi phuc tu toa do pallet khi nap database.
     if(!execSQL(db,"BEGIN IMMEDIATE;",loi))return false;
@@ -226,11 +226,18 @@ bool luuDuLieu(sqlite3* db, const CayMatHang& cay,
     }
     int seq=0;
     for(int i=0;i<soKhoThucTe;i++){
-        vector<Pallet> v; for(NodePallet* q=dsChong[i].top;q;q=q->next)v.push_back(q->data);
-        for(auto it=v.rbegin();it!=v.rend();++it){const Pallet& x=*it;
-            sqlite3_reset(p);sqlite3_clear_bindings(p);bindText(p,1,x.maPallet);bindText(p,2,x.maLo);bindText(p,3,x.maKho);
-            sqlite3_bind_int(p,4,x.soLuong);sqlite3_bind_int(p,5,x.trongLuong);sqlite3_bind_int(p,6,x.day);sqlite3_bind_int(p,7,x.ke);sqlite3_bind_int(p,8,x.tang);sqlite3_bind_int(p,9,++seq);
-            if(sqlite3_step(p)!=SQLITE_DONE){loi=sqlite3_errmsg(db);return fail();}
+        const HeThongChong& ht=dsChong[i];
+        if(!ht.chong) continue;
+        for(int d=0;d<ht.soDay;d++){
+            for(int keIdx=0;keIdx<ht.soKe;keIdx++){
+                vector<Pallet> v;
+                for(NodePallet* q=ht.chong[d][keIdx].top;q;q=q->next)v.push_back(q->data);
+                for(auto it=v.rbegin();it!=v.rend();++it){const Pallet& x=*it;
+                    sqlite3_reset(p);sqlite3_clear_bindings(p);bindText(p,1,x.maPallet);bindText(p,2,x.maLo);bindText(p,3,x.maKho);
+                    sqlite3_bind_int(p,4,x.soLuong);sqlite3_bind_int(p,5,x.trongLuong);sqlite3_bind_int(p,6,x.day);sqlite3_bind_int(p,7,x.ke);sqlite3_bind_int(p,8,x.tang);sqlite3_bind_int(p,9,++seq);
+                    if(sqlite3_step(p)!=SQLITE_DONE){loi=sqlite3_errmsg(db);return fail();}
+                }
+            }
         }
     }
     for(NodePhieu* q=lichSu.head;q;q=q->next){const PhieuNhapXuat& x=q->data;
