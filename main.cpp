@@ -24,7 +24,7 @@ DanhSachLichSu lichSu;
 StackHoanTac stackHoanTac;
 
 sqlite3* database = nullptr;
-const char* TEN_DATABASE = "QuanLyKho_Lon.db";
+const char* TEN_DATABASE = "QuanLyKhoLon - Test.db";
 
 void dongBoDatabase() {
     if (!database) return;
