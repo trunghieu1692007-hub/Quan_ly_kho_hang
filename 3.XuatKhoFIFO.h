@@ -26,3 +26,4 @@ int xuatKhoFIFO(HangDoiLo& q, int soLuongCanXuat);
 int tongTonHangDoi(const HangDoiLo& q);
 void inHangDoi(const HangDoiLo& q);
 void giaiPhongHangDoi(HangDoiLo& q);
+int xuatKhoFEFO(HangDoiLo& q, int soLuongCanXuat);
